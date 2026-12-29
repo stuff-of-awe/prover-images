@@ -6,6 +6,30 @@ image:https://img.shields.io/badge/License-MPL_2.0-blue.svg[License: MPL-2.0,lin
 :toc:
 :icons: font
 
+== Solver and verifier index
+
+Claim:
+Nobody has to remember which image bundles which solver or checker
+subset (for example whether Z3, cvc5 or Yices is present, and where).
+
+How this is implemented:
+
+* `README.adoc`, section "Solver and verifier index: where is
+  everything?", lists every solver, checker and verifier with what it
+  does, which package or image it lives in (including bundled subsets,
+  such as Z3 inside `verus` and `creusot`), and its status: published,
+  defined-but-unpublished, or missing.
+* In particular: the standalone SMT pair (Z3 + cvc5) is the defined,
+  unpublished `smt` recipe in `build/container/smt/`; Yices has no
+  image and no recipe yet and is planned as a new package alongside
+  `smt`.
+
+Caveat:
+
+* The index is only as current as its checked date. A defined recipe
+  is not a published image: never cite a digest for one.
+
+
 This file explains how the key template claims map to real files.
 
 == Central Session Protocol Authority
