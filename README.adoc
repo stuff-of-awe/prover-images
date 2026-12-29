@@ -58,6 +58,78 @@ Wiki: link:wiki/Home.md[four audiences, glossary, status].
 Kani and Prusti exist only in `rust-provers`; Charon only in `aeneas`.
 Entrypoints differ per image; no uniform command manifest yet.
 
+== Solver and verifier index: where is everything?
+
+You do not need to remember which image bundles which subset. Look the
+tool up here: every solver, checker and verifier in the estate's
+prover-images family is listed with what it does, which package or
+image it lives in, and whether that image is *published* (pullable
+today, by digest, from the detached `ghcr.io/hyperpolymath/prover-images`
+namespace), *defined* (a recipe exists in `build/container/` in this
+repository, but it has not been built or published: do not cite a
+digest for it), or *missing* (no recipe yet; planned, not present).
+
+Looking for a solver in particular? Z3 is published today, bundled
+inside `verus` (and therefore `rust-provers`) and inside `creusot`;
+there is no standalone Z3 image yet. The standalone SMT pair, Z3 +
+cvc5, is the defined-but-unpublished `smt` recipe. Yices is missing:
+no image, no recipe, planned as a new package alongside `smt`.
+
+[cols="2,4,3,2",options="header"]
+|===
+| Tool | What it does | Where to find it | Status
+
+4+| *SMT solvers and solver platforms*
+| Z3 | SMT solver: checks whether logical formulas can hold together; the back end under Verus, Creusot and Dafny | Bundled in `verus`, `rust-provers` and `creusot` (5.3.2); standalone in the `smt` recipe (5.4.0); bundled in the `dafny` recipe | Published (bundled); defined (standalone)
+| cvc5 | SMT solver, independent of Z3; a second opinion on the same formula | Bundled in `creusot` (1.4.1); standalone in the `smt` recipe (1.4.2) | Published (bundled); defined (standalone)
+| CVC4 | Predecessor SMT solver to cvc5 | Bundled in `creusot` | Published (bundled)
+| Alt-Ergo | SMT solver from the Why3 ecosystem | Bundled in `creusot` (2.6.4) | Published (bundled)
+| Colibri2 | Constraint solver for floating-point and bit-vector goals | Bundled in `creusot` | Published (bundled)
+| `smt` | The standalone SMT pair image: Z3 5.4.0 + cvc5 1.4.2, nothing else | `build/container/smt/` in this repository | Defined, not published
+| Yices | SMT solver (SRI): fast bit-vector and arithmetic solving, a third independent opinion | Nowhere yet: no image, no recipe. Planned as a new package alongside `smt` | Missing, planned
+| Boolector / Bitwuzla / MathSAT | Further SMT solvers, for solver diversity | Nowhere yet: no image, no recipe | Missing
+| Why3 | Verification platform: one goal language, many back-end provers (the solvers above) | Bundled in `creusot`, `spark` and `rust-provers`; standalone `why3` recipe (1.9.0, upstream image) | Published (bundled); defined (standalone)
+| Viper | Intermediate verification language and back end (Silicon/Carbon) under Prusti | Bundled in `rust-provers` | Published (bundled)
+
+4+| *Theory checkers (proof assistants)*
+| Agda | Dependently typed proof checker; cubical mode in the binary, cubical library not installed | `agda` image | Published
+| Agda + Cubical library | De Morgan cubical world with the `Cubical.*` library | `build/container/agda-cubical/` | Defined, not published
+| Rocq | Proof checker (formerly Coq), standard library only | `rocq` image | Published
+| Rocq + MathComp | Rocq with the MathComp library, turnkey | `build/container/rocq-mathcomp/` | Defined, not published
+| Lean | Lean 4 theory checker, core only, bring your own Mathlib | `lean` image; also the checker inside `aeneas` | Published
+| Idris 2 | Dependent types with totality and quantity checking; the estate's ABI-seam checker | `idris2` image (0.8.0) | Published
+| ATS2 | Linear and dependent types for systems code (`patsopt`) | `ats2` image | Published
+| Candle | HOL Light kernel on CakeML, a verified prover | `candle` image | Published
+| Metamath | Independent, foundation-diverse proof witness (`check-mm`) | `metamath` image | Published
+| Isabelle/HOL | Higher-order logic proof assistant | `build/container/isabelle/` | Defined, not published
+| F* | Dependent types with SMT-backed verification (uses Z3) | `build/container/fstar/` | Defined, not published
+| Arend | Homotopy type theory checker with an interval | `build/container/arend/` | Defined, not published
+| cooltt | Cartesian cubical type theory checker | `build/container/cooltt/` | Defined, not published
+| Rzk | Simplicial type theory checker (directed interval, Segal/Rezk types) | `build/container/rzk/` | Defined, not published
+
+4+| *Program verifiers*
+| Verus | Verifies Rust against specifications, discharging goals to Z3 | `verus` image; also in `rust-provers` | Published
+| Creusot | Verifies Rust via Pearlite contracts and Why3 to the solvers above | `creusot` image; also in `rust-provers` | Published
+| Kani | Bounded model checker for Rust (unsafe and FFI seams) | Only in `rust-provers` | Published (bundled)
+| Prusti | Rust verifier on Viper (2023 pin) | Only in `rust-provers` | Published (bundled)
+| Aeneas + Charon | Charon extracts Rust, Aeneas translates it, Lean checks the result | `aeneas` image (Charon only here) | Published
+| SPARK / GNATprove | Ada verification, goals discharged through Why3 to bundled solvers | `spark` image | Published
+| Dafny | Verification-aware language; bundled Z3 discharges its goals | `build/container/dafny/` | Defined, not published
+| `rust-provers` | The whole Rust bundle in one image: Creusot, Verus, Kani, Prusti, Why3, Viper, solvers | `rust-provers` image (4.35 GB) | Published
+
+4+| *Receipts*
+| `pwg1-receipt` | Validates PWG-1 receipt fields only; runs no proofs, awards no grade | `pwg1-receipt` image | Published
+|===
+
+Counts, checked 29/12/2026 against `build/container/` and the
+published namespace: 23 image recipes, of which 13 are published and
+10 are defined-but-unpublished (`agda-cubical`, `arend`, `cooltt`,
+`dafny`, `fstar`, `isabelle`, `rocq-mathcomp`, `rzk`, `smt`, `why3`).
+Yices is the named missing solver. If a tool you need is not in this
+table, it is not in prover-images yet: the estate rule is to make it
+as a new package here rather than declare it unavailable.
+
+
 == Using an image
 
 [source,bash]
