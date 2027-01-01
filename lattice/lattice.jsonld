@@ -66,7 +66,7 @@
       "tag_observed": "sha-6b569620ad668e785b59d96f6611f52c351ca63a",
       "status": "published-anonymous-pull-verified-2026-12-24",
       "recipe": "build/container/pwg1-receipt/Containerfile",
-      "controls": "tests/images/pwg1-receipt/"
+      "controls": "tests/pwg1/"
     },
     {
       "@id": "image:spark",
@@ -210,7 +210,7 @@
       "tag_observed": "sha-6b569620ad668e785b59d96f6611f52c351ca63a",
       "status": "published-anonymous-pull-verified-2026-12-24",
       "recipe": "build/container/creusot/Containerfile",
-      "controls": "tests/images/creusot/"
+      "controls": "tests/images/rust-provers/"
     },
     {
       "@id": "image:verus",
@@ -226,7 +226,7 @@
       "tag_observed": "sha-6b569620ad668e785b59d96f6611f52c351ca63a",
       "status": "published-anonymous-pull-verified-2026-12-24",
       "recipe": "build/container/verus/Containerfile",
-      "controls": "tests/images/verus/"
+      "controls": "tests/images/rust-provers/"
     },
     {
       "@id": "absent:atoma",

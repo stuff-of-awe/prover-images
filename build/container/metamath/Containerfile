@@ -19,7 +19,7 @@ WORKDIR /home/prover
 RUN metamath exit | grep -F 'Metamath - Version'
 LABEL org.opencontainers.image.title="prover-images/metamath" \
       org.opencontainers.image.description="Metamath CLI and batch proof checker, bring your own .mm database" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.version="580b4bd5ae6f2a0d746398b0033cddccba1b418b" \
       io.hyperpolymath.checker="metamath"
 CMD ["metamath"]

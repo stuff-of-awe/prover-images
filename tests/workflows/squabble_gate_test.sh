@@ -388,17 +388,17 @@ rm -rf "$context_tree/.github/workflows"
 assert_rc 2 'missing workflow directory is setup failure' bash "$REPO_ROOT/scripts/check-required-contexts.sh" "$context_tree"
 
 echo "=== 5b. Typed status mapping: a workflow_run commit-status publisher ==="
-# `CI/gate => status:<file>` is certified as a publisher, never as a job name.
+# `CI / gate => status:<file>` is certified as a publisher, never as a job name.
 SUITE_REUSABLE='hyperpolymath/proven-cicd-and-workflows/.github/workflows/ci-gate.yml'
-SUITE_PIN='82b8af756db52ae003fe96813c4252668089ee25'
+SUITE_PIN='d1f99d6ca6e8c389d90d7df6ae826ddfa4e26cc3'
 status_tree="$WORK/status-publisher"
 fresh_status() { # fresh_status [uses] [context] [on-block]
-  local uses="${1:-$SUITE_REUSABLE@$SUITE_PIN}" ctx="${2:-CI/gate}"
+  local uses="${1:-$SUITE_REUSABLE@$SUITE_PIN}" ctx="${2:-CI / gate}"
   local on="${3:-}"
   [ -n "$on" ] || on=$'on:\n  workflow_run:\n    workflows: ["**", "!CI gate"]\n    types: [completed, in_progress]'
   rm -rf "$status_tree"
   mkdir -p "$status_tree/.github/workflows" "$status_tree/.machine_readable"
-  printf 'CI/gate => status:.github/workflows/ci-gate.yml\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
+  printf 'CI / gate => status:.github/workflows/ci-gate.yml\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
   printf 'name: CI gate\n%s\njobs:\n  gate:\n    uses: %s\n    with: {context: "%s"}\n' "$on" "$uses" "$ctx" > "$status_tree/.github/workflows/ci-gate.yml"
 }
 check_status() { bash "$REPO_ROOT/scripts/check-required-contexts.sh" "$status_tree"; }
@@ -415,8 +415,8 @@ fresh_local() { # fresh_local <uses> <target on-block, or - for no target file>
   local uses="$1" target="$2"
   rm -rf "$status_tree"
   mkdir -p "$status_tree/.github/workflows" "$status_tree/.machine_readable"
-  printf 'CI/gate => status:.github/workflows/gate-caller.yml\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
-  printf 'name: Gate caller\non:\n  workflow_run:\n    workflows: ["**"]\n    types: [completed]\njobs:\n  gate:\n    uses: %s\n    with: {context: "CI/gate"}\n' "$uses" > "$status_tree/.github/workflows/gate-caller.yml"
+  printf 'CI / gate => status:.github/workflows/gate-caller.yml\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
+  printf 'name: Gate caller\non:\n  workflow_run:\n    workflows: ["**"]\n    types: [completed]\njobs:\n  gate:\n    uses: %s\n    with: {context: "CI / gate"}\n' "$uses" > "$status_tree/.github/workflows/gate-caller.yml"
   if [ "$target" != '-' ]; then
     printf 'name: Local gate\n%s\njobs:\n  gate:\n    runs-on: ubuntu-latest\n    steps: [{run: echo hi}]\n' "$target" > "$status_tree/.github/workflows/ci-gate.yml"
   fi
@@ -447,18 +447,18 @@ fresh_local '/etc/ci-gate.yml' $'on:\n  workflow_call:'
 assert_rc 1 'status mapping: an absolute local target fails' check_status
 fresh_local "$LOCAL_TARGET" $'on:\n  workflow_call:'
 sed -i 's|^    uses: .*|    uses: ./.github/workflows/ci-gate.yml|' "$status_tree/.github/workflows/gate-caller.yml"
-printf '  other:\n    uses: ./../outside/ci-gate.yml\n    with: {context: "CI/gate"}\n' >> "$status_tree/.github/workflows/gate-caller.yml"
+printf '  other:\n    uses: ./../outside/ci-gate.yml\n    with: {context: "CI / gate"}\n' >> "$status_tree/.github/workflows/gate-caller.yml"
 assert_rc 1 'status mapping: a second, bad local job fails beside a valid local job' check_status
 fresh_status
 rm "$status_tree/.github/workflows/ci-gate.yml"
 assert_rc 1 'status mapping: a missing publisher file fails' check_status
-fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' $'on:\n  pull_request:'
+fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' $'on:\n  pull_request:'
 assert_rc 1 'status mapping: no workflow_run trigger fails' check_status
-fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' $'on:\n  workflow_run:\n    workflows: ["**"]\n    types: [in_progress]'
+fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' $'on:\n  workflow_run:\n    workflows: ["**"]\n    types: [in_progress]'
 assert_rc 1 'status mapping: workflow_run without the completed type fails' check_status
 fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI/other'
 assert_rc 1 'status mapping: a wrong with.context fails' check_status
-fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate '
+fresh_status "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate '
 assert_rc 1 'status mapping: a context that differs only by whitespace fails' check_status
 fresh_status "hyperpolymath/other-repo/.github/workflows/ci-gate.yml@$SUITE_PIN"
 assert_rc 1 'status mapping: a uses: that is not the suite ci-gate reusable fails' check_status
@@ -469,7 +469,7 @@ for pin in main v1 "${SUITE_PIN:0:39}" "${SUITE_PIN}0" "${SUITE_PIN^^}"; do
   assert_rc 1 "status mapping: a non-40-hex pin fails: $pin" check_status
 done
 fresh_status "$SUITE_REUSABLE@$SUITE_PIN"
-printf 'CI/gate => status:\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
+printf 'CI / gate => status:\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
 assert_rc 2 'status mapping: an empty status target is a setup failure' check_status
 # Each failure names what is wrong (not merely that something failed).
 status_says() { # status_says <label> <expected text> [uses] [context] [on-block]
@@ -482,15 +482,15 @@ status_says() { # status_says <label> <expected text> [uses] [context] [on-block
 status_says 'bad pin' 'not a 40-hex commit SHA' "$SUITE_REUSABLE@main"
 status_says 'wrong context' 'wrong with.context' "$SUITE_REUSABLE@$SUITE_PIN" 'CI/other'
 status_says 'foreign reusable' 'has no job whose uses:' "hyperpolymath/other-repo/.github/workflows/ci-gate.yml@$SUITE_PIN"
-status_says 'no workflow_run' 'does not trigger on workflow_run' "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' $'on:\n  pull_request:'
-status_says 'no completed type' "do not include 'completed'" "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' $'on:\n  workflow_run:\n    workflows: ["**"]\n    types: [in_progress]'
+status_says 'no workflow_run' 'does not trigger on workflow_run' "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' $'on:\n  pull_request:'
+status_says 'no completed type' "do not include 'completed'" "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' $'on:\n  workflow_run:\n    workflows: ["**"]\n    types: [in_progress]'
 fresh_status
 rm "$status_tree/.github/workflows/ci-gate.yml"
 check_status >"$WORK/status-msg" 2>&1 || true
 assert_rc 0 'status mapping message: missing file' grep -qF 'missing status publisher' "$WORK/status-msg"
 # A plain mapping keeps its meaning: it still needs a pull_request job of that name.
 fresh_status
-printf 'CI/gate => .github/workflows/ci-gate.yml\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
+printf 'CI / gate => .github/workflows/ci-gate.yml\n' > "$status_tree/.machine_readable/required-contexts-allow.txt"
 assert_rc 1 'plain mapping: a workflow_run publisher is still not a pull_request producer' check_status
 # A context may be mapped once. Any second mapping of it, in any combination of plain and status:,
 # is a setup failure naming the context and both lines (never merged, never overridden).
@@ -499,16 +499,16 @@ dup_case() { # dup_case <label> <line 1> <line 2>
   printf '%s\n%s\n' "$2" "$3" > "$status_tree/.machine_readable/required-contexts-allow.txt"
   assert_rc 2 "duplicate context: $1 is a setup failure" check_status
   check_status >"$WORK/status-msg" 2>&1 || true
-  assert_rc 0 "duplicate context message: $1 names the context and both lines" grep -qF "context 'CI/gate' is mapped more than once (line 1 and line 2)" "$WORK/status-msg"
+  assert_rc 0 "duplicate context message: $1 names the context and both lines" grep -qF "context 'CI / gate' is mapped more than once (line 1 and line 2)" "$WORK/status-msg"
 }
-dup_case 'status then plain' 'CI/gate => status:.github/workflows/ci-gate.yml' 'CI/gate => .github/workflows/ci-gate.yml'
-dup_case 'plain then status' 'CI/gate => .github/workflows/ci-gate.yml' 'CI/gate => status:.github/workflows/ci-gate.yml'
-dup_case 'plain then plain' 'CI/gate => .github/workflows/ci-gate.yml' 'CI/gate => .github/workflows/other.yml'
-dup_case 'status then status' 'CI/gate => status:.github/workflows/ci-gate.yml' 'CI/gate => status:.github/workflows/ci-gate.yml'
+dup_case 'status then plain' 'CI / gate => status:.github/workflows/ci-gate.yml' 'CI / gate => .github/workflows/ci-gate.yml'
+dup_case 'plain then status' 'CI / gate => .github/workflows/ci-gate.yml' 'CI / gate => status:.github/workflows/ci-gate.yml'
+dup_case 'plain then plain' 'CI / gate => .github/workflows/ci-gate.yml' 'CI / gate => .github/workflows/other.yml'
+dup_case 'status then status' 'CI / gate => status:.github/workflows/ci-gate.yml' 'CI / gate => status:.github/workflows/ci-gate.yml'
 # The full caller as the suite template ships it (pull_request start, workflow_run, schedule,
 # workflow_dispatch; jobs `gate` and `gate-pr`) must satisfy the checker.
 fresh_status_caller() { # fresh_status_caller [gate-pr uses] [gate-pr context] [third-job uses]
-  local gate="$SUITE_REUSABLE@$SUITE_PIN" pr="${1:-$SUITE_REUSABLE@$SUITE_PIN}" prctx="${2:-CI/gate}" third="${3:-}"
+  local gate="$SUITE_REUSABLE@$SUITE_PIN" pr="${1:-$SUITE_REUSABLE@$SUITE_PIN}" prctx="${2:-CI / gate}" third="${3:-}"
   fresh_status "$gate"
   cat > "$status_tree/.github/workflows/ci-gate.yml" <<YML
 name: CI gate
@@ -525,7 +525,7 @@ jobs:
     if: github.event_name != 'pull_request'
     uses: $gate
     with:
-      context: "CI/gate"
+      context: "CI / gate"
   gate-pr:
     if: github.event_name == 'pull_request'
     uses: $pr
@@ -533,7 +533,7 @@ jobs:
       context: "$prctx"
 YML
   if [ -n "$third" ]; then
-    printf '  third:\n    uses: %s\n    with:\n      context: "CI/gate"\n' "$third" >> "$status_tree/.github/workflows/ci-gate.yml"
+    printf '  third:\n    uses: %s\n    with:\n      context: "CI / gate"\n' "$third" >> "$status_tree/.github/workflows/ci-gate.yml"
   fi
 }
 fresh_status_caller
@@ -554,11 +554,11 @@ assert_rc 1 'status mapping: two jobs on different 40-hex pins fail' check_statu
 fresh_status_caller "$SUITE_REUSABLE@1111111111111111111111111111111111111111"
 check_status >"$WORK/status-msg" 2>&1 || true
 assert_rc 0 'status mapping message: different pins say every job must use the same pin' grep -qF 'every job must use the same pin' "$WORK/status-msg"
-fresh_status_caller "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' "$SUITE_REUSABLE@v1.2.3"
+fresh_status_caller "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' "$SUITE_REUSABLE@v1.2.3"
 assert_rc 1 'status mapping: a third job on a tag fails beside two correct jobs' check_status
-fresh_status_caller "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' "$SUITE_REUSABLE@${SUITE_PIN:0:7}"
+fresh_status_caller "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' "$SUITE_REUSABLE@${SUITE_PIN:0:7}"
 assert_rc 1 'status mapping: a third job on a short SHA fails' check_status
-fresh_status_caller "$SUITE_REUSABLE@$SUITE_PIN" 'CI/gate' "$SUITE_REUSABLE@v1.2.3"
+fresh_status_caller "$SUITE_REUSABLE@$SUITE_PIN" 'CI / gate' "$SUITE_REUSABLE@v1.2.3"
 check_status >"$WORK/status-msg" 2>&1 || true
 assert_rc 0 'status mapping message: names the tag job and its ref' grep -qF "job 'third' pins 'v1.2.3'" "$WORK/status-msg"
 # The shipped callers keep the shape the suite's templates define.
@@ -590,7 +590,7 @@ for (const id of ["gate", "gate-pr"]) {
   const pin = pinOf(j.uses, "ci-gate.yml");
   need(pin !== null, `job ${id} does not call the suite ci-gate reusable at a 40-hex pin`);
   if (pin) pins.add(pin);
-  need(j.with?.context === "CI/gate", `job ${id} with.context is not exactly CI/gate`);
+  need(j.with?.context === "CI / gate", `job ${id} with.context is not exactly CI / gate`);
   need(j.secrets === undefined, `job ${id} passes secrets`);
 }
 // Whole conditions, whitespace-normalised, equal to the predicates in the suite's templates/ci-gate-caller.yml.
@@ -627,11 +627,11 @@ shape_neg 'a concurrency block is caught' 's/^permissions:/concurrency: {group: 
 shape_neg 'dropping the Dependabot clause from the gate-pr if: is caught' "s/ \&\& github.event.pull_request.user.login != 'dependabot\[bot\]'//" gate
 shape_neg 'dropping the gate-pr permissions block is caught' '/^  gate-pr:/,$ { /^    permissions:$/,/^      checks: read$/d }' gate
 shape_neg 'dropping checks: read from the gate-pr permissions is caught' '/^  gate-pr:/,$ { /^      checks: read$/d }' gate
-shape_neg 'a wrong context on gate-pr is caught' '/gate-pr:/,$ s/context: "CI\/gate"/context: "CI\/other"/' gate
+shape_neg 'a wrong context on gate-pr is caught' '/gate-pr:/,$ s/context: "CI \/ gate"/context: "CI\/other"/' gate
 shape_neg 'dropping checks: read from the permissions is caught' '/^  checks: read$/d' gate
 shape_neg 'the pre-91e1e791 gate if: (no run_attempt clause) is caught' "s/ && (github.event.action != 'in_progress' || github.event.workflow_run.run_attempt > 1))//; s/(github.event_name != 'workflow_run' || (github.event.workflow_run.name != 'CI gate'/(github.event_name != 'workflow_run' || github.event.workflow_run.name != 'CI gate'/" gate
 shape_neg 'restoring the retired tamper guard caller is caught' "" guard-restored
-shape_neg 'a gate pin on a short SHA is caught' 's/ci-gate\.yml@82b8af756db52ae003fe96813c4252668089ee25/ci-gate.yml@82b8af75/' gate
+shape_neg 'a gate pin on a short SHA is caught' 's/ci-gate\.yml@d1f99d6ca6e8c389d90d7df6ae826ddfa4e26cc3/ci-gate.yml@d1f99d6c/' gate
 # The repository's own allow-file passes against its own workflows.
 assert_rc 0 'the repository itself passes the checker' bash "$REPO_ROOT/scripts/check-required-contexts.sh" "$REPO_ROOT"
 

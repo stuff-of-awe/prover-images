@@ -46,7 +46,7 @@ RUN lean --version | grep -F "version ${LEAN_VERSION},"
 
 LABEL org.opencontainers.image.title="prover-images/lean" \
       org.opencontainers.image.description="Lean ${LEAN_VERSION} (upstream archive, SHA256-checked) for digest-pinned proof receipts" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.licenses="MPL-2.0" \
       org.opencontainers.image.version="${LEAN_VERSION}" \
       org.opencontainers.image.base.name="docker.io/library/debian:trixie-slim" \

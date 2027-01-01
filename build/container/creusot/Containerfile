@@ -80,7 +80,7 @@ RUN set -eu; \
 
 LABEL org.opencontainers.image.title="prover-images/creusot" \
       org.opencontainers.image.description="Creusot ${CREUSOT_TAG} + Pearlite, ${RUST_NIGHTLY}, Why3/why3find via opam, Alt-Ergo 2.6.4, Z3 5.3.2, CVC5 1.4.1" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.licenses="MPL-2.0" \
       org.opencontainers.image.version="${CREUSOT_TAG}" \
       org.opencontainers.image.base.name="docker.io/library/debian:trixie-slim" \

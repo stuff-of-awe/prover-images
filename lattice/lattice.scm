@@ -1,9 +1,11 @@
 ;; SPDX-License-Identifier: MPL-2.0
 ; Canonical lattice source (SCM s-expressions, deed style).
-; JSON-LD/index/llms.txt are GENERATED from this file by scripts/generate-lattice.py; do not hand-edit generated files.
+; JSON-LD/index/Idris2 are GENERATED from this file by scripts/lattice.mjs; do not hand-edit generated files.
 ; One-deed-per-repo: this is a lattice clause-pack, not a second repo deed; fold into prover-images_chora.deed (lattice clause) when standards grammar admits it.
 (lattice
   :schema-version "1.0.0"
+  ; PROV-O vocabulary identifier, never fetched.
+  :prov "http://www.w3.org/ns/prov#"
   :canonical-name "prover-images-lattice"
   :repo "stuff-of-awe/prover-images"
   :repo-head "8af81ae"
@@ -47,7 +49,7 @@
     :tag-observed "sha-6b569620ad668e785b59d96f6611f52c351ca63a"
     :status "published-anonymous-pull-verified-2026-12-24"
     :recipe "build/container/pwg1-receipt/Containerfile"
-    :controls "tests/images/pwg1-receipt/")
+    :controls "tests/pwg1/")
   (node :id "image:spark" :kind "image" :label "spark"
     :role "Ada verification"
     :pin "GNATprove 16.2.0-1"
@@ -155,7 +157,7 @@
     :tag-observed "sha-6b569620ad668e785b59d96f6611f52c351ca63a"
     :status "published-anonymous-pull-verified-2026-12-24"
     :recipe "build/container/creusot/Containerfile"
-    :controls "tests/images/creusot/")
+    :controls "tests/images/rust-provers/")
   (node :id "image:verus" :kind "image" :label "verus"
     :role "Rust verifier"
     :pin "Verus 2026.12.13"
@@ -167,7 +169,7 @@
     :tag-observed "sha-6b569620ad668e785b59d96f6611f52c351ca63a"
     :status "published-anonymous-pull-verified-2026-12-24"
     :recipe "build/container/verus/Containerfile"
-    :controls "tests/images/verus/")
+    :controls "tests/images/rust-provers/")
   (node :id "absent:atoma" :kind "absent-project" :label "atoma"
     :status "no-image-recipe")
   (node :id "absent:chancel-canonry" :kind "absent-project" :label "chancel-canonry"

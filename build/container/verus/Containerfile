@@ -29,7 +29,7 @@ WORKDIR /home/prover
 RUN verus --version | grep -F "Version: ${VERUS_VERSION}" && /opt/verus/verus-x86-linux/z3 --version
 LABEL org.opencontainers.image.title="prover-images/verus" \
       org.opencontainers.image.description="Standalone Verus ${VERUS_VERSION}, Rust ${VERUS_RUST} and bundled Z3" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.version="${VERUS_VERSION}" \
       io.hyperpolymath.checker="verus" \
       io.hyperpolymath.checker.verus.archive.sha256="${VERUS_SHA256}"

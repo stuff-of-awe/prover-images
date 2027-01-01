@@ -7,7 +7,7 @@ WORKDIR /home/prover
 RUN test -x /usr/local/bin/check-pwg1-receipt
 LABEL org.opencontainers.image.title="prover-images/pwg1-receipt" \
       org.opencontainers.image.description="PWG-1 receipt structure and witness consistency checks only" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.version="1" \
       io.hyperpolymath.checker="pwg1-receipt"
 CMD ["check-pwg1-receipt"]

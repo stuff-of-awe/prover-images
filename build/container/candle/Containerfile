@@ -25,7 +25,7 @@ WORKDIR /home/prover
 RUN test -x /opt/candle/candle/build/cake && test -x /usr/local/bin/candle
 LABEL org.opencontainers.image.title="prover-images/candle" \
       org.opencontainers.image.description="Candle HOL kernel and REPL on CakeML x64 build 3755, including HOL Light sources" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.version="1ce3c4022c41517228c66d61cee6a4ee4918d174" \
       io.hyperpolymath.checker="candle"
 CMD ["candle"]

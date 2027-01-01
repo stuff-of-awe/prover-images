@@ -7,10 +7,8 @@
 # Isabelle2025-1 installation page (Ubuntu 22.04, x86_64; an _ARM tag
 # exists for Apple-silicon hosts):
 #   https://isabelle.in.tum.de/website-Isabelle2025-1/installation.html
-# Digest NOT captured: pin by digest (makarius/isabelle:Isabelle2025-1
-# @sha256:...) at first build and record it here before publishing;
-# a mutable tag alone is not a receipt pin.
-FROM makarius/isabelle:Isabelle2025-1
+# Upstream manifest captured on 2026-12-27.
+FROM makarius/isabelle:Isabelle2025-1@sha256:23e6b4af8a1991f68fcc394122e7e3a8b7b4733badf391fe88556ad9e494af02
 
 ARG ISABELLE_VERSION=Isabelle2025-1
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
@@ -34,7 +32,7 @@ WORKDIR /home/prover
 RUN command -v isabelle && isabelle version
 
 LABEL org.opencontainers.image.title="prover-images/isabelle" \
-      org.opencontainers.image.description="Isabelle/HOL ${ISABELLE_VERSION} (upstream official headless image, tag-pinned; digest pin owed) - defined, not published" \
+      org.opencontainers.image.description="Isabelle/HOL ${ISABELLE_VERSION} (upstream official headless image, digest-pinned) - defined, not published" \
       org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.licenses="BSD-3-Clause AND MPL-2.0" \
       org.opencontainers.image.version="${ISABELLE_VERSION}" \

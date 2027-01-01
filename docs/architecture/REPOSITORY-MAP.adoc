@@ -153,9 +153,21 @@ predecessors did.
 | optional
 | optional feature packs
 
+| `index/`
+| yes
+| digest-pinned consumer catalogue
+
+| `lattice/`
+| yes
+| inventory, generated graph and Idris2 proofs
+
 | `launcher.sh`
 | yes
 | --setup/--doctor/--heal/--ai-setup (launcher-standard 0.6.0); the one file a newcomer runs first
+
+| `llms.txt`
+| yes
+| machine-readable entry point for consumers
 
 | `mise.lock`
 | yes
@@ -192,6 +204,10 @@ predecessors did.
 | `verification/`
 | optional
 | proofs; only where formal-proofs is declared
+
+| `wiki/`
+| yes
+| versioned source for GitHub wiki pages
 
 | `www/`
 | yes

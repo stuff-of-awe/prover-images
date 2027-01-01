@@ -17,22 +17,22 @@ toc::[]
 
 [cols="1,2,2,2",options="header"]
 |===
-| Image | Upstream pin | Licence (contents) | Verification, 24/12/2026
+| Image | Upstream pin | Licence (contents) | Evidence through 27/12/2026
 
 | `isabelle`
 | `makarius/isabelle:Isabelle2025-1` (official headless, Ubuntu 22.04; `_ARM` tag exists)
 | BSD-style (labelled BSD-3-Clause; confirm exact text upstream)
-| Tag verified on the official installation page. Digest not captured.
+| Tag verified on the official installation page. Manifest digest pinned.
 
 | `fstar`
 | `fstarlang/fstar` (official, auto-updated cloud build)
 | Apache-2.0
-| Image existence verified in FStarLang `INSTALL.md`. No versioned tag verifiable; build is fail-closed on a supplied digest.
+| Image existence verified in FStarLang `INSTALL.md`. Manifest digest pinned. Binary version awaits a build.
 
 | `why3`
-| `registry.gitlab.inria.fr/why3/why3:1.9.0` (official, amd64 only, bundles back-end provers)
+| Why3 1.9.0 from the opam source archive, Debian Z3
 | LGPL-2.1; GUI icon sets separately licensed, some forbidding commercial use
-| Tag verified in the Why3 1.9.0 manual §4.1.2. Digest not captured; icon strip/audit owed.
+| Source SHA-256 checked against opam. Headless build and icon audit pending.
 
 | `smt`
 | Z3 5.4.0 + cvc5 1.4.2 release binaries on pinned `debian:trixie-slim`
@@ -47,7 +47,7 @@ toc::[]
 | `rocq-mathcomp`
 | `mathcomp/mathcomp:2.4.0-rocq-prover-9.0` (official; ~2 GB)
 | CeCILL-B / LGPL-2.1
-| Tag verified on Docker Hub supported-tags list. Digest not captured. Distinct from `rocq` (9.3.0, stdlib only).
+| Tag verified on Docker Hub supported-tags list. Manifest digest pinned. Distinct from `rocq` (9.3.0, stdlib only).
 
 | `arend`
 | Arend 1.13.0 `Arend.jar` + `arend-lib.zip`, JDK 21+, on pinned Debian
@@ -75,10 +75,7 @@ toc::[]
 . Tier 0 first: publish gates point at `stuff-of-awe/prover-images`,
   packages reattached/public, machine-readable index exists. A new
   image published into the current detached state helps nobody.
-. Capture digests for the four tag-pinned upstream images
-  (isabelle, why3, rocq-mathcomp; fstar already requires one) and
-  hard-code them in the Containerfiles. A mutable tag is not a
-  receipt pin.
+. Recheck the pinned base manifests and record installed tool versions.
 . Capture official checksums for smt/dafny/arend (and Arend's exact
   release tag) from the upstream release pages; replace the
   fail-closed build args with hard-coded values.

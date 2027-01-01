@@ -16,14 +16,12 @@
 ||| 24/12/2026). A dangling endpoint cannot be proved either way:
 ||| see Mutants/MutantDanglingEdge.idr, which must fail.
 |||
-||| Typechecked 24/12/2026 with Idris 2 0.8.0 from the pinned image
-||| ghcr.io/hyperpolymath/prover-images/idris2@sha256:42259900e0bd4e023073e4c10a5d6b64a6dee7d676fe842760dc4c5117bdbfdc
-||| (layers extracted and run in a chroot; no container runtime on
-||| that machine). CI should use the same pinned image.
+||| Character comparison uses the standard library DecEq Char instance.
 module Lattice
 
 import Data.List
 import Data.List.Elem
+import Decidable.Equality
 
 %default total
 
@@ -142,13 +140,12 @@ eqNat Z Z = True
 eqNat (S m) (S n) = eqNat m n
 eqNat _ _ = False
 
-||| Char equality via primitive codepoint comparison. Unary Nat
-||| codepoints made typechecking the generated proof term crawl;
-||| primitive Int equality computes immediately. Soundness and
-||| reflexivity each need one stated primitive fact below.
+||| General checker equality carries the standard library decision proof.
 public export %tcinline
 eqChar : Char -> Char -> Bool
-eqChar x y = the Int (cast x) == cast y
+eqChar x y with (decEq x y)
+  _ | Yes _ = True
+  _ | No _ = False
 
 public export %tcinline
 eqChars : List Char -> List Char -> Bool
@@ -242,15 +239,19 @@ eqNatRefl : (n : Nat) -> eqNat n n = True
 eqNatRefl Z = Refl
 eqNatRefl (S n) = eqNatRefl n
 
+private
+falseNotTrue : False = True -> Void
+falseNotTrue Refl impossible
+
 charEqSound : {x, y : Char} -> eqChar x y = True -> x = y
-charEqSound {x} {y} prf =
-  the (x = y) (believe_me prf)
-  -- Primitive reflection step, stated openly: codepoint equality
-  -- holding means the chars are equal. Everything else is proved.
+charEqSound {x} {y} prf with (decEq x y)
+  _ | Yes same = same
+  _ | No _ = absurd (falseNotTrue prf)
 
 eqCharRefl : (c : Char) -> eqChar c c = True
-eqCharRefl c = the (eqChar c c = True) (believe_me (the (True = True) Refl))
-  -- Primitive step: a codepoint equals itself.
+eqCharRefl c with (decEq c c)
+  _ | Yes _ = Refl
+  _ | No contra = absurd (contra Refl)
 
 eqCharsRefl : (cs : List Char) -> eqChars cs cs = True
 eqCharsRefl [] = Refl
@@ -383,13 +384,18 @@ checkLatticeSound prf =
 -- Direct-proof helpers (generated LatticeData proof term)
 ------------------------------------------------------------------------
 
-||| Distinct texts are unequal, witnessed by the checker on the
-||| first differing character (small computation, unlike whole-lattice
-||| reflection, which the typechecker will not evaluate at scale).
+||| The typechecker can evaluate Int comparison on literals even when
+||| DecEq Char is opaque. A distinguishing observation only needs
+||| congruence. No injectivity or reflection axiom is needed.
+public export %tcinline
+matchesCodes : Text -> Text -> Bool
+matchesCodes [] [] = True
+matchesCodes (x :: xs) (y :: ys) = (the Int (cast x) == cast y) && matchesCodes xs ys
+matchesCodes _ _ = False
+
 public export
-textNotEq : {a, b : Text} -> eqChars a b = False -> Not (a = b)
-textNotEq prf eq = case trans (sym prf) (rewrite eq in eqCharsRefl b) of
-                     Refl impossible
+textNotEq : {a, b : Text} -> matchesCodes a a = True -> matchesCodes a b = False -> Not (a = b)
+textNotEq yes no Refl = falseNotTrue (trans (sym no) yes)
 
 public export
 notInNil : {x : Text} -> Not (NodeIdIn x [])
