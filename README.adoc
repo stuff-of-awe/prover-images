@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 // SPDX-FileCopyrightText: 2024-2026 Jonathan D.A. Jewell (hyperpolymath)
-// PROPOSAL 24/12/2026 (docs-family staging): truth update + accordion.
-// Changes vs main 8af81ae: 13/13 pullable (was 3 Public / 10 Candidate);
-// detached-namespace warning; stale hyperpolymath badges dropped pending
-// reattach (K9 endpoint, Scorecard); long sections folded. No digest
-// invented: only the 3 recorded digests are named, in REGISTRY.adoc.
 = Prover Images
 :toc:
 :toc-placement: preamble
@@ -21,18 +16,14 @@ image digest in your proof receipt. All recipes target x86_64 Linux
 a local Docker, Podman or nerdctl host; there is no hosted API or MCP
 server yet.
 
-WARNING: This repository is `stuff-of-awe/prover-images`, but all 13/13
-images currently live, anonymously pullable, under the detached old
-namespace `ghcr.io/hyperpolymath/prover-images/*` (tag
-`sha-6b569620ad668e785b59d96f6611f52c351ca63a`, checked 24/12/2026).
-0/13 exist under `stuff-of-awe` and the publish gates still name the old
-org, so republishing is blocked until reattach. Pin by digest, never by
-tag; there is no `latest` by design.
+The link:index/remote-access.json[public index] lists 13 managed packages with
+exact digests, sizes, default commands and a checker command for each.
+Use its full `reference`. Repository ownership and image ownership can differ
+across a transfer. Existing receipts keep their original reference.
 
 == Which image do I need?
 
-Names follow `ghcr.io/hyperpolymath/prover-images/`. See
-link:docs/REGISTRY.adoc[registry and digests] and
+See link:docs/REGISTRY.adoc[the registry] and
 link:docs/PROVER-IMAGES.adoc[version pins, tests and limitations].
 Wiki: link:wiki/Home.md[four audiences, glossary, status].
 
@@ -44,10 +35,10 @@ Wiki: link:wiki/Home.md[four audiences, glossary, status].
 | `verus` | Rust verifier | Verus 0.2026.12.13.c2ee748 and Z3.
 | `lean` | Theory checker | Lean 4.35.0 core. Bring your own Mathlib.
 | `rust-provers` | Rust bundle | Creusot/Pearlite, Verus, Kani 0.68.0, Prusti (2023 pin), Why3, Viper, solvers, container clients. 4.35 GB.
-| `aeneas` | Rust translation | Charon extracts Rust, Aeneas translates, Lean checks. Translation alone proves nothing about the source.
+| `aeneas` | Rust translation | Charon extracts Rust and Aeneas emits Lean. The control checks generated text and a separate Lean rejection. It does not prove the Rust function.
 | `agda` | Theory checker | Agda 2.6.4.3, cubical *mode* in binary; cubical *library* and stdlib not installed.
 | `rocq` | Theory checker | Rocq 9.3.0, standard library only, container clients.
-| `candle` | Verified prover | HOL kernel, CakeML x64 REPL, HOL Light sources.
+| `candle` | Verified HOL kernel | Candle kernel, CakeML x64 REPL, HOL Light sources.
 | `metamath` | Independent witness | Metamath CLI and `check-mm`; supply your own database.
 | `pwg1-receipt` | Receipt checker | Validates receipt fields only; runs no proofs, awards no grade.
 | `idris2` | Dependent types | Idris 2 0.8.0, stdlib, Chez Scheme.
@@ -56,24 +47,36 @@ Wiki: link:wiki/Home.md[four audiences, glossary, status].
 |===
 
 Kani and Prusti exist only in `rust-provers`; Charon only in `aeneas`.
-Entrypoints differ per image; no uniform command manifest yet.
+The index distinguishes the default command from a checker you can invoke.
+For the Rust bundle, select `cargo creusot` for Pearlite contracts or `verus` for Verus sources.
+
+== What is still missing?
+
+* link:docs/ALTERNATIVE-IMAGES.adoc[Seven experimental recipes] cover Isabelle/HOL, F*, Why3, SMT (Z3 and cvc5), Dafny, Rocq with MathComp and Arend.
+* link:docs/POLYGON-WORLDS.adoc[Three experimental recipes] cover Agda with the Cubical library, cooltt and Rzk.
+* Quintessence, Apodeixis.jl, Atoma, Chancel/Canonry and Bactrian lack recipes here.
+
+These groups have no release pins. SPARK is in the managed set as `spark`.
 
 == Using an image
 
 [source,bash]
 ....
-docker pull ghcr.io/hyperpolymath/prover-images/<image>@sha256:<64-hex-digest>
+image=$(jq -er '.images[] | select(.name == "lean") | .reference' index/remote-access.json)
+"${ENGINE:-podman}" run --rm --network=none "$image" lean --version
 ....
 
-Copy the digest from the successful publish run summary, or pull the sha
-tag once and read the `Digest:` line, then record it in your workflow or
-receipt. Publication is from pushes to `main` only; pull requests build
-and run controls without registry credentials. Attestation is requested
-for published digests; the three historical digests in REGISTRY.adoc
-have no verified attestation.
+Run this from a checkout with `jq` installed. Podman supports rootless local runs.
+Use `ENGINE=docker` to match the hosted builds, or `ENGINE=nerdctl` on a
+containerd host. All three use the same OCI digest. See
+link:docs/REMOTE-ACCESS.adoc[commands and runtime requirements].
+
+Only a trusted push to `main` can publish. See
+link:docs/VERIFY-RELEASE.adoc[release checks] for the separate requirements
+on anonymous access, provenance and runtime controls.
 
 ++++
-<details><summary>What verification covers, and estate provers not here</summary>
+<details><summary>What verification covers</summary>
 ++++
 
 Candle's upstream soundness theorem concerns theorems exported via the
@@ -82,10 +85,6 @@ inference, and do not prove this build matches the formal machine-code
 model. Metamath is a separate proof language and foundation-diverse
 witness. Creusot and Verus on one function are not two independent
 witnesses. Mathesis and the canon reader determine grades from evidence.
-
-Not installed here yet, so the map is complete: Quintessence,
-Apodeixis.jl, Atoma, Chancel/Canonry, Bactrian. None has a recipe; see
-git history of this file for their scope notes.
 
 ++++
 </details>
@@ -98,8 +97,8 @@ git history of this file for their scope notes.
 Run `bash scripts/test-prover-images.sh IMAGE` for a locally built
 candidate (Podman default; `ENGINE=docker` or `nerdctl`). Controls check
 UID 1001, a valid example, and an expected rejection diagnostic.
-Creusot fixtures require crates.io network access. Only `rust-provers`
-is consumer-container verified; the other 12 are not yet. Digest
+Creusot fixtures require crates.io network access. The publishing workflow runs a GitHub job container
+for `rust-provers`. Anonymous CLI runs are a separate release check. Digest
 pinning gives an immutable deployed image, but rebuilds are not
 byte-for-byte reproducible (apt follows live Debian trixie; some
 indexes/manifests are not immutable inputs). Consumers keep their own

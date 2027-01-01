@@ -8,6 +8,12 @@ https://semver.org/spec/v2.0.0.html[Semantic Versioning].
 
 === [Unreleased]
 
+==== Prover image release preparation
+
+* Restore trusted main publication under `stuff-of-awe/prover-images` and keep historical receipts valid.
+* Distinguish 13 managed packages, ten experimental recipes and five projects without recipes. The index records each default command separately from an example checker command.
+* Check the catalogue against its Idris2 proof and reject a dangling endpoint. Verify anonymous registry access, exact provenance and fresh consumer controls before a stable release.
+
 ==== Changed
 
 * **The CI gate callers are re-pinned to proven-cicd-and-workflows `82b8af756db52ae003fe96813c4252668089ee25` (ordered 2026-12-05 by the owner via the estate hub).**

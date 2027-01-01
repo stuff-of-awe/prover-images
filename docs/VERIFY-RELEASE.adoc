@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MPL-2.0
+= Verify the 1.0 image inventory
+
+Use the full lowercase commit SHA from the successful _Prover images_ push
+on `stuff-of-awe/prover-images` main. Obtain it independently from the
+publishing run. A later commit that only updates the inventory will have
+a different SHA. The verifier never takes the expected SHA from the index.
+
+Run from the repository root with Node.js 22 or newer and a current GitHub
+CLI signed in to github.com. For Actions, give the verification job
+`contents: read`, `attestations: read` and `packages: read` and pass its token
+as `GH_TOKEN`. The CLI may need a read-only GHCR login for OCI verification.
+The script always fetches manifests and configs separately using anonymous
+pull tokens. It requires no write permission.
+
+== Prepare a candidate
+
+Set `PUSH_SHA` to the publishing commit. Write to a fresh temporary file.
+Redirecting into the tracked index would truncate the input before Node starts.
+
+[source,bash]
+----
+set -eu
+candidate=$(mktemp)
+node scripts/verify-release.mjs --prepare "$PUSH_SHA" > "$candidate"
+printf 'Candidate saved in %s\n' "$candidate"
+----
+
+Only a complete successful run writes JSON to standard output. Review the
+candidate before replacing `index/remote-access.json`. Keep the previous pins
+until every check succeeds. Update the lattice and consumer examples together
+with the index. The script neither edits the checkout nor publishes images.
+
+The candidate keeps the v1 schema and the current image order, commands,
+descriptions and versions. It records the new namespace, manifest digests,
+digest-pinned references, total compressed layer bytes, publishing `revision`
+and UTC verification date. It omits `namespace_pending`. A change to the
+expected commands, descriptions or versions needs a reviewed metadata update.
+
+== Check the tracked pins
+
+[source,bash]
+----
+node scripts/verify-release.mjs --check "$PUSH_SHA"
+----
+
+This read-only check repeats the live verification and requires an exact
+match to the canonical candidate. It preserves the recorded verification date
+across later runs and rejects invalid or future dates. The legacy namespace
+cannot pass the 1.0 check. A missing image, unexpected image, duplicate name,
+network error or missing evidence fails the command. The run stops on the first
+failure. Each successful image check invokes `gh attestation verify` once.
+
+== What the check covers
+
+* For all 13 images, the anonymous `sha-<commit>` and digest responses must
+  have the same SHA-256 and matching registry digest headers. Only single-image
+  OCI and Docker schema 2 manifests are accepted.
+* The verifier checks the config blob digest and size, layer descriptors,
+  linux/amd64 platform, configured user (`prover` or `1001`), default command,
+  source, revision, title, description and version.
+* GitHub CLI verifies SLSA provenance for the pinned OCI digest against the
+  current repository, signing workflow `.github/workflows/prover-images.yml`,
+  main ref and trusted source and signer SHA. The same verified result must
+  identify a push and name the exact image and digest as its sole subject.
+  See the https://cli.github.com/manual/gh_attestation_verify[GitHub CLI verification manual].
+* The script does not download layer bodies or execute containers. The
+  publishing workflow's runtime checks cover the effective UID 1001 and
+  positive and negative proof controls. Check that workflow's conclusion
+  separately before release.
+
+== Test the verifier offline
+
+[source,bash]
+----
+node --test tests/release/*.test.mjs
+----
+
+These tests use simulated registry responses and verified-result objects.
+They exercise rejection and acceptance logic without authenticating to GitHub.
+
+== Rehearse before tagging
+
+The catalogue version describes this collection. Each bundled checker retains its own version.
+After the publication run, keep the legacy pins available and update the inventory, lattice
+source and release metadata in a reviewed change. Record a version heading in
+`CHANGELOG.adoc` and match `Justfile`, `CITATION.cff`, the repository deed meta clause
+and `build/guix.scm`. Regenerate with `node scripts/lattice.mjs --write`.
+
+Once main is green, dispatch the Release workflow on main. It checks that the image revision
+is an ancestor, image inputs have stayed unchanged, every publishing job and the Rust
+consumer succeeded, and all 13 manifests and their attestations match. It then pulls
+each pinned digest with an empty Docker configuration and repeats the runtime controls.
+A dispatch cannot publish a release. Creusot fixtures still need access to crates.io.
+
+On a clean checkout of that same commit run `just release-preflight`, then
+`just release-tag 1.0.0` for the first stable version. Push only the reviewed tag.
+Tag builds require a successful rehearsal for that exact main commit, recheck the
+inventory, rerun consumer controls and attest the files before publishing them.

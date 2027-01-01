@@ -1,65 +1,39 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
-= Registry list: prover images for the wider world
+= Prover Images registry
 
-On 2026-12-18 the three digests below returned HTTP 200 from GHCR
-without user credentials. This verifies manifest access. Check the build,
-controls and attestation separately before relying on a digest. The public
-Creusot and Verus digests predate the restored standalone builds.
+== Published images
 
-On the same date, `gh attestation verify` against
-`hyperpolymath/prover-images` returned HTTP 404 for all three digests.
-Their GitHub build provenance remains unverified. Verify the exact digest
-from a successful publication before using it in a proof receipt.
+link:../index/remote-access.json[The registry index] contains the exact digest-pinned references for all 13 managed images on Linux x86-64 (`linux/amd64`). Use the `reference` in the image's entry. The index's `verified` date records the anonymous registry check for that set of references. The 2026-12-24 snapshot recorded all 13 under the detached `ghcr.io/hyperpolymath/prover-images` namespace after the repository moved to `stuff-of-awe/prover-images`.
 
-== Published and public
-
-[cols="2,3,2",options="header"]
-|===
-| Package | Pull name (pin the digest) | Contents
-
-| `creusot`
-| `ghcr.io/hyperpolymath/prover-images/creusot@sha256:4d3b7b1bd0c30975165899f54e8eb3be42e51940330dc52fa93e4945a1f1da61`
-  (tag `v0.16.0` at check time)
-| Creusot 0.16.0 with Pearlite, its specification language.
-
-| `verus`
-| `ghcr.io/hyperpolymath/prover-images/verus@sha256:0c4e927db18ce967d3cd4373cf55c34e6b01a889d9e1e5d8f0611535dc699a5b`
-  (tag `release-0.2026.12.13.c2ee748` at check time)
-| Verus 0.2026.12.13.c2ee748, verifier for Rust systems code.
-
-| `lean`
-| `ghcr.io/hyperpolymath/prover-images/lean@sha256:6cb58942dab631324021102a8f0460a97ea9f33f2c6ca05cc5aab36d1ff1808c`
-  (tag `sha-c4c0e124be242b72686ca192a640e21126bc41f4` at check time)
-| Lean 4, core only, no Mathlib.
-|===
-
-Example:
+To list every reference or pull a specific checker from a checkout of this repository, run:
 
 [source,bash]
 ....
-docker pull ghcr.io/hyperpolymath/prover-images/lean@sha256:6cb58942dab631324021102a8f0460a97ea9f33f2c6ca05cc5aab36d1ff1808c
+jq -r '.images[] | [.name, .reference] | @tsv' index/remote-access.json
+image=$(jq -er '.images[] | select(.name == "lean") | .reference' index/remote-access.json)
+docker pull "$image"
 ....
 
-To get a digest yourself: pull by tag once, then read the `Digest:` line,
-or copy the digest printed in the successful publish run summary. Record
-the digest in your workflow or receipt; that is the immutable reference.
+Keep the full reference in the consumer workflow or receipt. There is no `latest` tag. Registry access, positive and negative controls, and provenance attestation are separate checks. Consult link:PROVER-IMAGES.adoc[the controls and publication contract] before relying on a digest as proof evidence.
 
-== Candidates without confirmed public access
+== Namespace transition
 
-Anonymous access was unavailable for the candidate names below on 2026-12-18.
-A private package and an absent package can give the same result.
-Use link:../README.adoc[the package guide] to choose a recipe.
+The migration target is `ghcr.io/stuff-of-awe/prover-images`. Check the index before adopting a reference under that namespace. Promotion requires verifying the new public references and their release evidence together. Existing receipts keep the exact image reference used at execution.
 
-* Theory and independent checks include `agda`, `rocq`, `candle` and `metamath`.
-* Engineering tools include `idris2`, `spark`, `ats2`, the combined `rust-provers`
-  and the separate `aeneas` translation bundle.
-* `pwg1-receipt` validates witness metadata.
+See link:REMOTE-ACCESS.adoc[remote access and checker commands] for usage. See link:ALTERNATIVE-IMAGES.adoc[alternative recipes] for images outside the managed set.
+
+== Legacy references observed on 2026-12-18
+
+These three digests were accessible without user credentials on the date shown. The Creusot and Verus images predate the restored standalone builds. On that date, attestation verification against the original repository returned HTTP 404 for all three. Use the registry index above when selecting a currently published reference.
+
+[cols="1,4,2",options="header"]
+|===
+| Package | Legacy reference | Observed tag
+| `creusot` | `ghcr.io/hyperpolymath/prover-images/creusot@sha256:4d3b7b1bd0c30975165899f54e8eb3be42e51940330dc52fa93e4945a1f1da61` | `v0.16.0`
+| `verus` | `ghcr.io/hyperpolymath/prover-images/verus@sha256:0c4e927db18ce967d3cd4373cf55c34e6b01a889d9e1e5d8f0611535dc699a5b` | `release-0.2026.12.13.c2ee748`
+| `lean` | `ghcr.io/hyperpolymath/prover-images/lean@sha256:6cb58942dab631324021102a8f0460a97ea9f33f2c6ca05cc5aab36d1ff1808c` | `sha-c4c0e124be242b72686ca192a640e21126bc41f4`
+|===
 
 == Projects without an image recipe
 
-Atoma, Chancel/Canonry, Bactrian, Quintessence and Apodeixis.jl have no
-image here. See the README for their current scope.
-
-Supported architecture is x86_64 Linux (`linux/amd64`); no arm64 claim.
-See link:PROVER-IMAGES.adoc[`docs/PROVER-IMAGES.adoc`] for pins, controls
-and caveats before citing a digest in a receipt.
+Atoma, Chancel/Canonry, Bactrian, Quintessence and Apodeixis.jl have no image recipe in this repository. See link:../README.adoc[the package guide] for context.

@@ -1,14 +1,34 @@
-# Copy to .github/workflows/prover-check.yml in YOUR repository.
-# Runs a verified checker remotely; nothing to install locally.
+# Copy to .github/workflows/prover-check.yml in your repository.
+# This smoke example uses the legacy Agda pin observed on 2026-12-24.
+# For a new workflow, copy the current Agda reference from prover-images/index/remote-access.json.
 name: prover-check
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-24.04
-    container:
-      image: ghcr.io/hyperpolymath/prover-images/agda@sha256:2e9d6078226253f880885ec3348d08b31b07765a74a1b52a03e111c0bbf9fa83
+    env:
+      IMAGE: ghcr.io/hyperpolymath/prover-images/agda@sha256:2e9d6078226253f880885ec3348d08b31b07765a74a1b52a03e111c0bbf9fa83
     steps:
-      - uses: actions/checkout@v4
-      - run: agda --safe --without-K YourFile.agda
-# Swap image+command per index/remote-access.json, e.g. lean, rocq
-# (coqc), idris2, ats2 (patsopt), spark (gnatprove), verus.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check an Agda smoke fixture
+        run: |
+          docker pull "$IMAGE"
+          # For a repository proof, replace the here-document with input redirection.
+          docker run --rm --network=none -i "$IMAGE" bash -euc '
+            work=$(mktemp -d)
+            cd "$work"
+            cat > Smoke.agda
+            agda --safe --without-K Smoke.agda
+          ' <<'AGDA'
+          module Smoke where
+
+          open import Agda.Builtin.Equality
+          open import Agda.Builtin.Nat
+
+          zero-is-zero : zero ≡ zero
+          zero-is-zero = refl
+          AGDA

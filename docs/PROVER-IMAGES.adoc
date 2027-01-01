@@ -1,18 +1,16 @@
 = Prover images
 :revdate: 2026-12-18
 
-See link:REGISTRY.adoc[the registry] for manifest availability. A recipe,
-a tested candidate, a published digest and verified provenance are separate
-pieces of evidence. Historical test notes below apply to their dated builds.
+See link:REGISTRY.adoc[the registry guide] and link:../index/remote-access.json[the registry index] for the 13 managed digest references. A recipe, a tested candidate, a published digest and verified provenance are separate pieces of evidence. Historical test notes below apply to their dated builds.
 
 == What is here
 
 [cols="2,3,3",options="header"]
 |===
 | Image | Source | Checker pin
-| `candle` | `build/container/candle/Containerfile` | CakeML/candle `1ce3c4022c41517228c66d61cee6a4ee4918d174`, CakeML x64 artefact 3755. Both archives SHA-256 checked. Tests export reflexivity via `Kernel.print_thm` and catch the specific `TRANS` failure for unequal middle terms. No binary correspondence proof is claimed.
+| `candle` | `build/container/candle/Containerfile` | CakeML/candle `1ce3c4022c41517228c66d61cee6a4ee4918d174`, CakeML x64 artefact 3755. Both archives are SHA-256 checked. The controls export reflexivity via `Kernel.print_thm` and catch the specific `TRANS` failure for unequal middle terms. Correspondence between this container's binary and the formal machine-code model remains unproved here.
 | `metamath` | `build/container/metamath/Containerfile` | metamath-exe `580b4bd5ae6f2a0d746398b0033cddccba1b418b`. CLI diagnostics take precedence over a final success line. Controls use one axiom and a matching or mismatching conclusion.
-| `pwg1-receipt` | `build/container/pwg1-receipt/Containerfile` | Repository copy of the receipt checker. Tests use a pinned fixture and a floating-tag rejection. No signature, freshness, isolation or execution evidence is inferred.
+| `pwg1-receipt` | `build/container/pwg1-receipt/Containerfile` | Repository copy of the receipt checker. Controls cover valid witness references and reject floating tags, ambiguous metadata and foreign namespaces. See the compatibility note below for published legacy images.
 | `spark` | `build/container/spark/Containerfile` | GNATprove FSF 16.2.0-1 on Debian GNAT and GPRbuild. Require a proved assertion and reject a false one with checks-as-errors.
 | `ats2` | `build/container/ats2/Containerfile` | ATS2-Postiats 0.4.2 from the exact archive in PROOF-POLICY §1.3. Checks a static interface and a linear value consumed once, then rejects an unconsumed value. An entry in the standards checker registry remains a separate decision.
 | `idris2` | `build/container/idris2/Containerfile` | Idris 2 0.8.0 bootstrapped with Chez Scheme. Reflexivity controls cover type checking only. ABI correspondence, ownership, marshalling, calling conventions and Zig implementation refinement remain consumer obligations.
@@ -22,13 +20,13 @@ pieces of evidence. Historical test notes below apply to their dated builds.
 | `lean` | `build/container/lean/Containerfile` | upstream Lean 4.35.0 archive, SHA256 `7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d`, core only (no Mathlib)
 | `rust-provers` | `build/container/rust-provers/Containerfile` | Creusot 0.16.0 (tag `v0.16.0`, commit `bd2a1c60706e73bbf0ab720f2399467d5d22ec8c`, Pearlite) and Verus 0.2026.12.13.c2ee748 (release zip, SHA256 `89abcab3d7c28414c3f6b8a438e67a5d1f45d4432e67a6f565130be60d76e865`); Rust `nightly-2026-10-26` and `1.100.1`; rustup-init 1.29.3 SHA256-checked
 | `rust-provers` (Kani/Prusti) | same | Kani 0.68.0 release bundle SHA256 `32e2b484d73ede0bbf64a2cf0879c4259422497d8aec4ee67d448de9ae7843d3`, installer `--locked`; Prusti `v-2023-08-22-1715` (latest upstream release) SHA256 `edb5d6d411b9cc27df610e4be3dba8fe606c3fc31320dfc498b515e3c18a508b`, bundles Viper/Z3, Java 11+, Rust `nightly-2023-08-15`
-| `aeneas` | `build/container/aeneas/Containerfile` | Aeneas commit `b89ab1eb38812ae8d668fae9974bbb92ca3eb37f` + Charon commit `f981ec142c425fd41aa6b1087112af0cb55c9409` (its `charon-pin`), OCaml 5.3.0, Lean 4.35.0 checker for the negative control
+| `aeneas` | `build/container/aeneas/Containerfile` | Aeneas commit `b89ab1eb38812ae8d668fae9974bbb92ca3eb37f` + Charon commit `f981ec142c425fd41aa6b1087112af0cb55c9409` (its `charon-pin`), OCaml 5.3.0 and Lean 4.35.0. The translation smoke check looks for the extracted function in generated Lean text. A separate handwritten false theorem checks Lean rejection. Elaboration of the generated artifact and claims connecting it to the Rust source lie outside these controls.
 | `rocq` | `build/container/rocq/Containerfile` | Rocq 9.3.0 via opam (`rocq-prover`, `rocq-core=9.3.0`, OCaml 4.14.2), standard library only (plan: link:proposals/rocq-image-plan.adoc[the Rocq plan])
 |===
 
-All Containerfiles use base `debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2`
-and end as the non-root user `prover` (uid 1001). Tests live in `tests/images/`
-and run with `scripts/test-prover-images.sh` (Podman; `ENGINE` overrides).
+The managed Containerfiles use base `debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2`
+and end as the non-root user `prover` (uid 1001). Fixtures live in `tests/images/` and `tests/pwg1/`
+and are exercised by `scripts/test-prover-images.sh` (Podman; `ENGINE` overrides).
 
 == What was tested (2026-11-18, local, podman 4.9.3)
 
@@ -145,64 +143,15 @@ crates.io downloads there); the rest is root-owned and world-readable.
 
 === CI, publication and consumer contract
 
-`.github/workflows/prover-images.yml` builds every committed prover
-Containerfile in the matrix with Buildx
-on `ubuntu-24.04` for `linux/amd64`, then runs each image's positive and
-negative controls. Only a push to this repository's `main` can publish; pull
-requests build and test without registry credentials. The workflow uses the
-per-run `GITHUB_TOKEN` with `packages: write` only in the build jobs, and
-attaches GitHub build-provenance attestation to each successful published
-digest. Each workflow summary reports that image's immutable reference. The
-consumer-style `container:` job runs on trusted main pushes against the exact
-`rust-provers` digest and verifies uid 1001, GitHub Actions'
-`/github/home`, the four documented environment paths, and checker versions;
-the other images are not yet consumer-container verified.
+link:../.github/workflows/prover-images.yml[The image workflow] builds the managed matrix with Buildx on Ubuntu for `linux/amd64`. It runs positive and negative controls on each local candidate. On trusted pushes to `main`, the workflow publishes using the repository's package permissions, pulls the emitted registry digest, compares it with the candidate and reruns the controls. The attestation step attaches GitHub build provenance. Consult the successful run for the exact digest and the results of those steps.
 
-Consumer reference format (never use a floating tag):
+The `rust-provers` consumer job checks the exact reported digest as a GitHub Actions job container. Its contract covers UID 1001, `/github/home`, the documented environment paths and checker versions. Evidence from that job applies to that image. The link:examples/consumer-workflow.yml[Agda example] runs a small checker fixture on a hosted runner.
 
-----
-ghcr.io/hyperpolymath/prover-images/<image>@sha256:<64-hex-digest>
-----
+Downstream users should take the full digest-pinned reference from link:../index/remote-access.json[the registry index]. The existing detached references remain the baseline until the destination images have each been checked. Use link:REGISTRY.adoc[the registry guide] for release status. Anonymous access requires a separate credential-free check. Public consumers need publicly readable packages, and private consumers such as `hyperpolymath/bofj-kitt` may need explicit read access.
 
-The GHCR package must be public for anonymous consumers, or explicitly grant
-read access to each private downstream repository (including
-`hyperpolymath/bofj-kitt`). It must also permit this repository's GitHub Actions
-workflow to publish. Supported architecture is x86_64 Linux (`linux/amd64`);
-there is no arm64 claim. The exact digest is emitted in the successful publish
-run's summary and must be copied into downstream workflows.
+After verifying the destination digests, update the index and lattice together, then update the downstream consumer. For the earlier bofj-kitt PR #159, the intended change was replacing the two “Provide” steps with a pinned `rust-provers` job container. Track the chora-registry and standards changes as separate downstream work.
 
-Until a pull-request run and then a main-push run succeed, no unmodified CI
-build, proof-control run, consumer-style job, publication, or attestation is
-claimed as passed, and no image is certified ready for consumption. Existing caveats remain: apt follows live Debian trixie, the opam
-repository index and Rust channel manifests are not immutable inputs, and
-Creusot's controls require crates.io network access. Thus digest pinning gives
-an immutable deployed image, but rebuilds are not byte-for-byte reproducible.
-The first successful main-branch run is required before updating downstream
-references. Owner action may be required to enable package write access and set
-the package visibility/read permissions in GHCR; no secrets are committed or
-requested.
-
-. Decide the build/publish route: the `CONTAINER_CI` repository variable, a
-  runner able to run a build of roughly ten minutes and a 4.35 GB image, and the
-  `build.yml` from the resource-algebra draft (still not wired, see above).
-. ghcr: allow this repository's workflow to write the package
-  `ghcr.io/hyperpolymath/prover-images/rust-provers`, make it readable by
-  `hyperpolymath/bofj-kitt` (package visibility or access), and note the
-  digest the publish prints.
-. Signing/attestation: sign the image and attach a provenance attestation
-  (the `actions/attest` step was never tested here); this session's commits
-  are unsigned (no signing key was configured).
-. In bofj-kitt PR #159, replace the two "Provide" steps with
-  `container: ghcr.io/hyperpolymath/prover-images/rust-provers@sha256:…`
-  once a digest exists.
-. Identity edit (separate commit, for review): the deed's IS now covers the
-  Rust lane. `CLAUDE.md` was *not* regenerated (`nickel` is not installed
-  here and an unpinned download of it was refused). README.adoc,
-  `www/public/index.html`, `build/container/stapeln/manifest.toml` and
-  `docs/AFFIRMATION.adoc` still carry the old one-line description. The
-  chora-registry (`gv-clade-index`) and `standards` entries for this
-  repository likely need the same wording: a cross-repo item.
-
+Digest pinning identifies immutable deployed bytes. Live Debian package metadata, opam indexes and Rust channel manifests still limit byte-for-byte rebuild reproducibility. The Creusot controls require crates.io access for `creusot-std`.
 
 == Engine clients and sockets (docker, podman, nerdctl)
 
@@ -262,14 +211,9 @@ Lean recheck legs, both `RECONCILED` — plus every counted witness
 (Agda, Rocq, Lean) has a current receipt from a headless, isolated,
 digest-pinned checker run on the exact source commit.
 
-prover-images previously supplied the checker images but had no
-meta-checker for that class-one condition. `scripts/check-pwg1-receipt.sh`
-now fail-closed verifies a receipt: all three witnesses present, each
-image `ghcr.io/hyperpolymath/prover-images/<witness>@sha256:<64 hex>`
-(never a floating tag), all on the same source commit, Rocq/Lean legs
-`RECONCILED`. Fixtures in `tests/pwg1/` (positive and floating-tag
-negative). It does not assign the grade: the canon receipt reader
-(PROOF-POLICY §8.5.1) and the Mathesis claims registry derive it.
+The image's `check-pwg1-receipt` command checks that a receipt contains Agda, Rocq and Lean entries, with digest-pinned image references, the same source commit and `RECONCILED` on the two recheck legs. The current source in `scripts/check-pwg1-receipt.sh` accepts witness paths under both `ghcr.io/hyperpolymath/prover-images` and `ghcr.io/stuff-of-awe/prover-images`. Use a published checker digest built with that change for receipts naming the new owner, including mixed-owner receipts. The legacy checker image from the detached namespace only accepts the old witness paths.
+
+The script checks the recorded metadata. It cannot establish signature validity, freshness, isolation or whether a checker ran. The canon receipt reader (PROOF-POLICY §8.5.1) and the Mathesis claims registry derive the grade. Fixtures are in `tests/pwg1/`.
 
 Metamath is a different thing: a foundation-diverse witness
 (PROOF-POLICY §8.3, `+foundation-diverse` tag; Tier 2 in the estate
@@ -288,4 +232,4 @@ public historical digests. The restored recipes now run in the matrix.
 
 *Breaking for consumers:* at the time of the bump, bofj-kitt's
 `scripts/rust-proof-check.sh` required the exact old versions. Reconcile both version checks before changing its pin.
-This bump has been built and control-tested only by the CI run named in its PR.
+The CI result cited here is for the trial builds. Use the current image's publish run to confirm its control results.

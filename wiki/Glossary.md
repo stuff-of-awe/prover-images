@@ -12,7 +12,7 @@ archived: false
 # Glossary
 
 - **Candidate** — a build recipe and controls exist; no public digest
-  confirmed. (README wording overtaken 24/12/2026: 13/13 pullable.)
+  confirmed.
 - **Checker environment** — the pinned image a receipt names; fixing it
   is what this repository does.
 - **Control** — a positive example the checker must accept and a
