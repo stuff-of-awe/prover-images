@@ -140,10 +140,7 @@ eqNat Z Z = True
 eqNat (S m) (S n) = eqNat m n
 eqNat _ _ = False
 
-||| Char equality via primitive codepoint comparison. Unary Nat
-||| codepoints made typechecking the generated proof term crawl;
-||| primitive Int equality computes immediately. Soundness and
-||| reflexivity each need one stated primitive fact below.
+||| General checker equality carries the standard library decision proof.
 public export %tcinline
 eqChar : Char -> Char -> Bool
 eqChar x y with (decEq x y)
@@ -387,13 +384,18 @@ checkLatticeSound prf =
 -- Direct-proof helpers (generated LatticeData proof term)
 ------------------------------------------------------------------------
 
-||| Distinct texts are unequal, witnessed by the checker on the
-||| first differing character (small computation, unlike whole-lattice
-||| reflection, which the typechecker will not evaluate at scale).
+||| The typechecker can evaluate Int comparison on literals even when
+||| DecEq Char is opaque. A distinguishing observation only needs
+||| congruence. No injectivity or reflection axiom is needed.
+public export %tcinline
+matchesCodes : Text -> Text -> Bool
+matchesCodes [] [] = True
+matchesCodes (x :: xs) (y :: ys) = (the Int (cast x) == cast y) && matchesCodes xs ys
+matchesCodes _ _ = False
+
 public export
-textNotEq : {a, b : Text} -> eqChars a b = False -> Not (a = b)
-textNotEq prf eq = case trans (sym prf) (rewrite eq in eqCharsRefl b) of
-                     Refl impossible
+textNotEq : {a, b : Text} -> matchesCodes a a = True -> matchesCodes a b = False -> Not (a = b)
+textNotEq yes no Refl = falseNotTrue (trans (sym no) yes)
 
 public export
 notInNil : {x : Text} -> Not (NodeIdIn x [])

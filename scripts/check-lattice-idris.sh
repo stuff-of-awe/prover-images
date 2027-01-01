@@ -6,7 +6,7 @@
 #   ghcr.io/hyperpolymath/prover-images/idris2@sha256:42259900e0bd4e023073e4c10a5d6b64a6dee7d676fe842760dc4c5117bdbfdc
 set -eu
 IDRIS2="${IDRIS2:-idris2}"
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH="" cd -- "$(dirname -- "$0")/.." && pwd)
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 "$IDRIS2" --source-dir "$root/lattice/idris2" --build-dir "$build" \

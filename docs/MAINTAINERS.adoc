@@ -6,6 +6,9 @@
 This is the single maintainer roster for this repository. It supersedes the
 earlier duplicates at `.github/MAINTAINERS` and `docs/attribution/MAINTAINERS.adoc`.
 
+The repository belongs to https://github.com/stuff-of-awe[@stuff-of-awe].
+The lead maintainer below handles releases for the organisation.
+
 == Current maintainers
 
 [cols="2,3,2",options="header"]

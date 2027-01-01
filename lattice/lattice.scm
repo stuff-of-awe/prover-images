@@ -4,6 +4,8 @@
 ; One-deed-per-repo: this is a lattice clause-pack, not a second repo deed; fold into prover-images_chora.deed (lattice clause) when standards grammar admits it.
 (lattice
   :schema-version "1.0.0"
+  ; PROV-O vocabulary identifier, never fetched.
+  :prov "http://www.w3.org/ns/prov#"
   :canonical-name "prover-images-lattice"
   :repo "stuff-of-awe/prover-images"
   :repo-head "8af81ae"

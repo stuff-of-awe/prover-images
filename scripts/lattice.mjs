@@ -50,6 +50,7 @@ function parse(source) {
 const { meta, nodes, edges } = parse(read("lattice/lattice.scm"));
 const ids = nodes.map(n => n.id);
 const kinds = { repository: "Repository", registry: "Registry", image: "Image", "absent-project": "AbsentProject" };
+assert(meta.prov?.endsWith("/www.w3.org/ns/prov#"));
 assert.equal(meta.schema_version, "1.0.0");
 assert.equal(new Set(ids).size, ids.length, "Duplicate node id");
 for (const n of nodes) {
@@ -93,7 +94,7 @@ outputs.set("lattice/index.json", JSON.stringify(ordered({
   schema: "prover-images-index/1", generated, arch: "linux/amd64", images
 })) + "\n");
 outputs.set("lattice/lattice.jsonld", JSON.stringify({
-  "@context": { "@vocab": "https://stuff-of-awe.github.io/prover-images/lattice#", prov: "http://www.w3.org/ns/prov#" },
+  "@context": { "@vocab": "https://stuff-of-awe.github.io/prover-images/lattice#", prov: meta.prov },
   "@graph": [
     ...nodes.map(({ id, kind, ...attrs }) => ({ "@id": id, "@type": kind, ...attrs })),
     ...edges.map(e => ({ "@type": "Edge", ...e }))
@@ -144,7 +145,7 @@ lines.push("public export %tcinline", "latticeEdges : List Edge", "latticeEdges 
 for (let i = nodes.length - 1; i >= 0; i--) {
   const rest = nodes.slice(i + 1);
   const next = rest.length ? "nodup" + (i + 1) : "NoDupNil";
-  const proof = chain("notInCons", "(notInNil)", rest.map(() => "(textNotEq Refl)"));
+  const proof = chain("notInCons", "(notInNil)", rest.map(() => "(textNotEq Refl Refl)"));
   lines.push("nodup" + i + " : NoDupIds " + list(nodes.map((_, j) => ref(j)).slice(i)),
     "nodup" + i + " = NoDupCons " + proof + " " + next, "");
 }

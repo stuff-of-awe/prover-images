@@ -4,15 +4,12 @@
 # its jobs in here: a copy freezes at one cicd-suite commit and never receives
 # a fix.
 #
-# It emits the commit status `CI/gate`, which the Branch-Floor ruleset
-# requires. It is a COMMIT STATUS, not a check run, because a job inside a
-# reusable workflow gets the check-run name `<caller job> / <called job>`
-# (see rust-ci-caller.yml: `rust-ci / Cargo test`), which always contains
-# " / " and can never equal `CI/gate`.
+# Both callers publish the exact status context required by the pinned suite.
+# The profile binds each of the 16 checks to its producer workflow.
 #
 # It triggers on workflow_run, schedule and workflow_dispatch, all of which GitHub runs from the
 # DEFAULT branch: a pull request cannot alter this file, its pin or its list. The consequence:
-# the pull request that adds this caller can never receive `CI/gate` itself, and
+# the pull request that adds this caller can never receive `CI / gate` itself, and
 # would be merged past the gate once (owner action) without the gate-pr job at the end. There is no
 # pull_request start here except the gate-pr job at the end (docs/CI-GATE.adoc, "The pull_request start"),
 # whose shape tests/ci-gate.sh asserts.
@@ -79,7 +76,7 @@ jobs:
     if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || (github.event.workflow_run.name != 'CI gate' && (github.event.action != 'in_progress' || github.event.workflow_run.run_attempt > 1)))
     uses: hyperpolymath/proven-cicd-and-workflows/.github/workflows/ci-gate.yml@d1f99d6ca6e8c389d90d7df6ae826ddfa4e26cc3 # cicd-suite ci-gate
     with:
-      context: "CI/gate"
+      context: "CI / gate"
 
   gate-pr:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
@@ -91,4 +88,4 @@ jobs:
       checks: read
     uses: hyperpolymath/proven-cicd-and-workflows/.github/workflows/ci-gate.yml@d1f99d6ca6e8c389d90d7df6ae826ddfa4e26cc3 # cicd-suite ci-gate
     with:
-      context: "CI/gate"
+      context: "CI / gate"
