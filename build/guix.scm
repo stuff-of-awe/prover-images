@@ -38,9 +38,8 @@
   (arguments (list #:install-plan #~'(("." "share/prover-images/"))))
   (native-inputs (map spec->input (list "git" "bash" "coreutils" "nss-certs" "just" "mise"
                                         "shellcheck" "chez-scheme" "gmp" "gcc-toolchain" "zig")))
-  (home-page "https://github.com/hyperpolymath/prover-images")
-  (synopsis "Rhodium Standard Repository template")
-  (description "The estate's repository template: the RSR layout, an Idris2 ABI
-seam with a Zig FFI, CI gates, and the provisioning set (launcher, Justfile,
-mise, Guix, setup and AI-assisted installation guides).")
+  (home-page "https://github.com/stuff-of-awe/prover-images")
+  (synopsis "OCI recipes and evidence for proof checkers")
+  (description "Source package for the Prover Images catalogue, container
+recipes and controls.  The index identifies OCI images to pull separately.")
   (license license:mpl2.0))

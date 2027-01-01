@@ -23,7 +23,7 @@ mod provision 'build/just/provision.just'
 
 # Project metadata — customize these
 project := "prover-images"
-OWNER := "hyperpolymath"
+OWNER := "stuff-of-awe"
 REPO := "prover-images"
 version := "0.1.0"
 tier := "infrastructure"  # 1 | 2 | infrastructure
@@ -558,19 +558,24 @@ changelog-preview:
     @command -v git-cliff >/dev/null || { echo "git-cliff not found — install: cargo install git-cliff"; exit 1; }
     git cliff --config .machine_readable/configs/git-cliff/cliff.toml --unreleased --strip header
 
-# Tag a new release (usage: just release-tag 1.2.3)
-release-tag version:
+# Check the product inventory, its rejection cases and the workflow lock.
+maint-hard-pass:
+    node scripts/lattice.mjs
+    node --test tests/release/*.test.mjs
+    bash scripts/check-lock-sync.sh
+    bash scripts/check-root-shape.sh .
+
+# The release must refer to a checked main commit with verified public images.
+release-preflight: validate quality security maint-hard-pass
+    bash scripts/release-preflight.sh
+
+# Create only a local annotated tag after a successful rehearsal on this commit.
+release-tag requested: release-preflight
     #!/usr/bin/env bash
-    TAG="v{{version}}"
-    if git rev-parse "$TAG" >/dev/null 2>&1; then
-        echo "Tag $TAG already exists"
-        exit 1
-    fi
-    just changelog
-    git add CHANGELOG.md
-    git commit -m "chore(release): prepare $TAG"
-    git tag -a "$TAG" -m "Release $TAG"
-    echo "Created tag $TAG — push with: git push origin main --tags"
+    set -euo pipefail
+    test "$1" = "{{version}}"
+    bash scripts/release-preflight.sh --require-rehearsal
+    git tag -a "v{{version}}" -m "Prover Images {{version}}"
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # UTILITIES
@@ -656,7 +661,7 @@ help-me:
     @echo "Shell: $SHELL"
     @echo ""
     @echo "To report an issue:"
-    @echo "  https://github.com/hyperpolymath/prover-images/issues/new"
+    @echo "  https://github.com/stuff-of-awe/prover-images/issues/new"
     @echo ""
     @echo "Include the output of 'just doctor' in your report."
 

@@ -11,17 +11,9 @@ archived: false
 
 # prover-images for developers
 
-**Status, 24/12/2026:** the repository is `stuff-of-awe/prover-images`
-(main `8af81ae`). All 13/13 images are anonymously pullable today, but
-under the detached old namespace `ghcr.io/hyperpolymath/prover-images/*`,
-tag `sha-6b569620ad668e785b59d96f6611f52c351ca63a` (plus attestation
-tags). 0/13 exist under `stuff-of-awe`; the publish gates still hardcode
-the old name, so republishing is blocked until they are fixed. Pin by
-digest, never by tag. `README.adoc`, `docs/REGISTRY.adoc` and
-`docs/PROVER-IMAGES.adoc` are canonical; where this wiki disagrees with
-them, they win until fixed — except the registry's 3-digest table
-(checked 18/12/2026), which the 24/12/2026 audit superseded: 13/13
-pullable, 10 digests not yet recorded in the docs.
+Use the [registry index](../index/remote-access.json) for the 13 managed
+images, current namespace, verification date and digest pins.
+The [registry guide](../docs/REGISTRY.adoc) explains the namespace change.
 
 ## Controls
 

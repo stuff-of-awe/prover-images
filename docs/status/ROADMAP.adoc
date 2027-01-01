@@ -2,25 +2,22 @@
 // Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = Prover Images Roadmap
 
-== Current Status (2026-12-16)
+== Registry baseline
 
-Incubating, experimental. The `rust-provers` image (Creusot 0.15.0, Verus
-0.2026.11.29.f823b28) was merged on 2026-12-07 and its four controls behaved
-in one local Podman run. No image has been published: the latest push run on
-`main` (2026-12-13) failed in every image build, and for `rust-provers` in the
-Prusti download step added after PR #5. A hub report (not verified here) says an image was published from the draft #16 branch. See `docs/handover/2026-12-16.adoc`
-and `docs/PROVER-IMAGES.adoc`.
+link:../../index/remote-access.json[The registry index] lists the digest-pinned references for all 13 managed Linux x86-64 images and the date their anonymous access was checked. The 2026-12-24 baseline recorded all 13 under the detached `ghcr.io/hyperpolymath/prover-images` namespace. See link:../REGISTRY.adoc[the registry guide] for current references and the earlier registry record.
 
-== Next actions
+== Namespace migration and release evidence
 
-. One green, unmodified CI build of `rust-provers` on `main`; read its digest.
-. ghcr write and read permissions; pin the digest in `hyperpolymath/bofj-kitt`.
-. Then the same for `agda`, `lean`, `rocq`, `aeneas`.
-. Cross-repo: chora-registry and `standards` entries for the widened IS.
+. Publish the controlled images to `ghcr.io/stuff-of-awe/prover-images` through the repository workflow and connect the packages to the repository.
+. Verify anonymous access, controls and provenance for the exact promoted digests. Record evidence per image.
+. Update the public index and its lattice together after the complete set is verified.
+. Update downstream consumers such as `hyperpolymath/bofj-kitt` from the verified index. Keep standards and chora-registry adoption evidence separate from image publication.
 
-== Milestones
+== Earlier milestones
 
-* [x] `agda`, `lean` images and controls (2026-11-18, local build only)
-* [x] `rust-provers` Creusot and Verus layers, fixtures and test arm (2026-12-07, local run)
-* [ ] First published, attested digest
-* [ ] bofj-kitt consumes a digest-pinned `container:`
+* 2026-11-18: local Agda and Lean builds and control runs.
+* 2026-12-07: local Creusot and Verus controls in `rust-provers` with the pins available at the time.
+* 2026-12-13: the main build run failed before publication. See link:../handover/2026-12-16.adoc[the December handover] for the incident.
+* 2026-12-24: anonymous access recorded for the 13-image legacy set.
+
+See link:../PROVER-IMAGES.adoc[the image documentation] for the scope of the local controls and the consumer job.

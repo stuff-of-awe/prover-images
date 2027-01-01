@@ -11,49 +11,34 @@ archived: false
 
 # prover-images for users
 
-**Status, 24/12/2026:** the repository is `stuff-of-awe/prover-images`
-(main `8af81ae`). All 13/13 images are anonymously pullable today, but
-under the detached old namespace `ghcr.io/hyperpolymath/prover-images/*`,
-tag `sha-6b569620ad668e785b59d96f6611f52c351ca63a` (plus attestation
-tags). 0/13 exist under `stuff-of-awe`; the publish gates still hardcode
-the old name, so republishing is blocked until they are fixed. Pin by
-digest, never by tag. `README.adoc`, `docs/REGISTRY.adoc` and
-`docs/PROVER-IMAGES.adoc` are canonical; where this wiki disagrees with
-them, they win until fixed — except the registry's 3-digest table
-(checked 18/12/2026), which the 24/12/2026 audit superseded: 13/13
-pullable, 10 digests not yet recorded in the docs.
+Use the [registry index](../index/remote-access.json) for the 13 managed
+images, current namespace, verification date and digest pins.
+The [registry guide](../docs/REGISTRY.adoc) explains the namespace change.
 
 ## The 13 images
 
 `candle`, `metamath`, `pwg1-receipt`, `spark`, `idris2`, `ats2`, `lean`,
 `agda`, `rocq`, `rust-provers` (Creusot+Pearlite, Verus, Kani 0.68,
-Prusti 2023 pin), `aeneas` (+Charon), `creusot`, `verus` — all under
-`ghcr.io/hyperpolymath/prover-images/<name>`. Versions and limits:
+Prusti 2023 pin), `aeneas` (+Charon), `creusot`, `verus`. Versions and limits:
 `docs/PROVER-IMAGES.adoc`. Kani/Prusti exist only inside `rust-provers`;
 Charon only inside `aeneas`.
 
 ## Pull and pin
 
 ```bash
-docker pull ghcr.io/hyperpolymath/prover-images/<image>@sha256:<64-hex-digest>
+image=$(jq -er '.images[] | select(.name == "lean") | .reference' index/remote-access.json)
+docker run --rm --network=none "$image" lean --version
 ```
 
-Podman and nerdctl work the same way. Record the digest in your receipt;
-a floating tag would silently change the checker under it. There is no
-`latest` by design (sha tags only; version tags only on `creusot`
-`v0.16.0` and `verus` `release-0.2026.12.13.c2ee748`). Until the
-machine-readable index lands, get a digest by pulling the sha tag once
-and reading the `Digest:` line.
+Run from a checkout. Podman and nerdctl accept the same digest.
+Record that exact reference in your receipt.
 
 ## Know before you rely on one
 
 - x86_64 Linux (`linux/amd64`) only; no arm64 claim. Runs as `prover`,
   UID 1001. You still need a local Docker/Podman/nerdctl host: the
-  container removes installation, not runtime. No MCP server, hosted
-  API or consumer workflow exists yet.
-- Entrypoints differ per image (some default to a shell, some to
-  `--version`); there is no uniform command manifest yet. Check
-  `build/container/<name>/Containerfile` for the binary name.
+  container removes installation, not runtime. See the [consumer workflow](../docs/examples/consumer-workflow.yml) for hosted CI.
+- Check `default_cmd` and `checker_command` in the index before running a proof.
 - Agda 2.6.4.3 has cubical *mode* in the binary; the cubical *library*
   (`Cubical.*`) and stdlib are not installed. Lean is core only, no
   Mathlib. Rocq and Idris 2 are stdlib only.
