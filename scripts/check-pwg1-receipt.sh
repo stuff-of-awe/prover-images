@@ -18,7 +18,7 @@
 #
 # Receipt format (one key=value per line):
 #   commit=<40-hex source commit>
-#   agda.image=ghcr.io/hyperpolymath/prover-images/agda@sha256:<64 hex>
+#   agda.image=ghcr.io/stuff-of-awe/prover-images/agda@sha256:<64 hex>
 #   agda.commit=<same commit>
 #   rocq.image=...  rocq.commit=...  rocq.leg=RECONCILED
 #   lean.image=...  lean.commit=...  lean.leg=RECONCILED
@@ -37,7 +37,7 @@ commit="$(get commit)"
 printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$' || { echo "FAIL commit not a 40-hex SHA: '$commit'"; fail=1; }
 for w in agda rocq lean; do
   image="$(get "$w.image")"; wcommit="$(get "$w.commit")"
-  if printf '%s' "$image" | grep -Eq "^ghcr\\.io/hyperpolymath/prover-images/$w(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$"; then
+  if printf '%s' "$image" | grep -Eq "^ghcr\\.io/(hyperpolymath|stuff-of-awe)/prover-images/$w(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$"; then
     echo "PASS $w image digest-pinned: $image"
   else
     echo "FAIL $w image not digest-pinned prover-images/$w: '$image'"; fail=1

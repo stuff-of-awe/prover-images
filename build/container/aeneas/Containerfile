@@ -63,7 +63,7 @@ WORKDIR /home/prover
 RUN set -e; aeneas -help >/dev/null 2>&1 || aeneas --help >/dev/null 2>&1; charon --help >/dev/null; lean --version | grep -F "version ${LEAN_VERSION},"
 LABEL org.opencontainers.image.title="prover-images/aeneas" \
       org.opencontainers.image.description="Rust translation bundle with Charon, Aeneas and Lean ${LEAN_VERSION} core" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.licenses="MPL-2.0" \
       io.hyperpolymath.checker="aeneas,charon,lean" \
       io.hyperpolymath.checker.aeneas.commit="${AENEAS_COMMIT}" \

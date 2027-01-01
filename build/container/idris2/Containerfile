@@ -20,7 +20,7 @@ WORKDIR /home/prover
 RUN idris2 --version | grep -F '0.8.0'
 LABEL org.opencontainers.image.title="prover-images/idris2" \
       org.opencontainers.image.description="Idris 2 type checker and standard libraries bootstrapped with Chez Scheme" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.version="0.8.0" \
       io.hyperpolymath.checker="idris2"
 CMD ["idris2","--version"]

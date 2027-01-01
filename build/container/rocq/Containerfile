@@ -77,7 +77,7 @@ RUN rocq --version | grep -F "${ROCQ_VERSION}" \
 
 LABEL org.opencontainers.image.title="prover-images/rocq" \
       org.opencontainers.image.description="Rocq ${ROCQ_VERSION} (standard library only) plus docker/podman/nerdctl clients for digest-pinned proof receipts" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.licenses="MPL-2.0" \
       org.opencontainers.image.version="${ROCQ_VERSION}" \
       org.opencontainers.image.base.name="docker.io/library/debian:trixie-slim" \

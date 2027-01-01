@@ -1,47 +1,37 @@
 # SPDX-License-Identifier: MPL-2.0
-#
-# Why3, Tier 1 (ALTERNATIVES.md item 6). DEFINED, NOT PUBLISHED:
-# authored 24/12/2026, never built here, no publish gate wired.
-#
-# Upstream official image, tag verified 24/12/2026 in the Why3 1.9.0
-# manual, section 4.1.2 (amd64 only; bundles back-end provers):
-#   https://why3.org/doc/install.html
-#   docker pull registry.gitlab.inria.fr/why3/why3:1.9.0
-# Digest NOT captured: pin by digest at first build before publishing.
-#
-# LICENCE WARNING (from ALTERNATIVES.md): Why3 is LGPL-2.1, but GUI
-# icon sets in the upstream image carry specific licences, some
-# forbidding commercial use. Strip GUI/icons (share/images) or audit
-# those licences before redistributing this image. The strip step
-# below is best-effort and UNTESTED: paths must be confirmed against
-# the real image on first build; it must not silently no-op then.
-FROM registry.gitlab.inria.fr/why3/why3:1.9.0
-
-ARG WHY3_VERSION=1.9.0
-ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
-
-USER root
+# Tier 1. Headless source build with Z3, awaiting controls and licence review.
+# SHA-256 from ocaml/opam-repository packages/why3/why3.1.9.0/opam.
+FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl ocaml ocaml-findlib ocaml-dune \
+    menhir libmenhir-ocaml-dev libzarith-ocaml-dev libzip-ocaml-dev \
+    libnum-ocaml-dev libyojson-ocaml-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
 RUN set -eu; \
-    find / -type d -path '*why3*/share/images' -prune -exec rm -rf {} + 2>/dev/null || true; \
-    if ! id prover >/dev/null 2>&1; then \
-      if getent passwd 1001 >/dev/null; then \
-        echo "uid 1001 already taken upstream; resolve before publish" >&2; exit 1; \
-      fi; \
-      useradd --create-home --uid 1001 --user-group prover 2>/dev/null \
-        || adduser --disabled-password --gecos '' --uid 1001 prover; \
-    fi
+    digest=557993162146c916700822d53e8fb757f6f03e06d220b2c8fb96a573df0fa4a9; \
+    curl -fsSL "https://opam.ocaml.org/cache/sha256/55/$digest" -o why3.tar.gz; \
+    echo "$digest  why3.tar.gz" | sha256sum -c -; \
+    tar -xzf why3.tar.gz --strip-components=1; \
+    ./configure --prefix=/opt/why3 --disable-ide --disable-js-of-ocaml \
+      --disable-coq-libs --disable-hypothesis-selection --disable-stackify; \
+    make -j2 all; make install; \
+    rm -rf /opt/why3/share/why3/images; \
+    test -z "$(find /opt/why3 -type d -name images -print -quit)"
+
+FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+RUN apt-get update && apt-get install -y --no-install-recommends libgmp10 zlib1g z3 \
+    && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 1001 --user-group prover
+COPY --from=builder /opt/why3 /opt/why3
+ENV PATH="/opt/why3/bin:$PATH" LANG=C.UTF-8 LC_ALL=C.UTF-8
 USER prover
 WORKDIR /home/prover
-
-# Smoke test as non-root. UNTESTED output format.
-RUN command -v why3 && why3 --version
-
+RUN why3 --version | grep -F '1.9.0' && why3 config detect && why3 config list-provers | grep -i z3
 LABEL org.opencontainers.image.title="prover-images/why3" \
-      org.opencontainers.image.description="Why3 ${WHY3_VERSION} (upstream official amd64 image, tag-pinned; digest pin and icon-licence audit owed) - defined, not published" \
+      org.opencontainers.image.description="Why3 1.9.0 headless with Debian Z3, defined and awaiting verification" \
       org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
-      org.opencontainers.image.licenses="LGPL-2.1-only AND MPL-2.0" \
-      org.opencontainers.image.version="${WHY3_VERSION}" \
-      org.opencontainers.image.base.name="registry.gitlab.inria.fr/why3/why3:1.9.0" \
+      org.opencontainers.image.licenses="LGPL-2.1-only AND MIT AND MPL-2.0" \
+      org.opencontainers.image.version="1.9.0" \
       io.hyperpolymath.checker="why3" \
-      io.hyperpolymath.checker.version="${WHY3_VERSION}" \
+      io.hyperpolymath.checker.version="1.9.0" \
       io.hyperpolymath.status="defined-not-published"
+CMD ["why3","--version"]

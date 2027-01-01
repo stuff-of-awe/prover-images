@@ -1,9 +1,6 @@
 -- SPDX-License-Identifier: MPL-2.0
-||| GENERATED from lattice/lattice.deed by scripts/generate-lattice.py.
-||| Do not hand-edit: edit the deed and regenerate.
-||| Proof split per node/edge: one nested proof term OOM-killed
-||| the elaborator, and whole-lattice checker reflection does
-||| not evaluate in the typechecker at this scale (24/12/2026).
+||| Generated from lattice/lattice.scm by scripts/lattice.mjs.
+||| Edit the source and regenerate with --write.
 module LatticeData
 
 import Lattice
@@ -602,9 +599,7 @@ nodup1 = NoDupCons (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notI
 nodup0 : NoDupIds [LatticeData.node0, LatticeData.node1, LatticeData.node2, LatticeData.node3, LatticeData.node4, LatticeData.node5, LatticeData.node6, LatticeData.node7, LatticeData.node8, LatticeData.node9, LatticeData.node10, LatticeData.node11, LatticeData.node12, LatticeData.node13, LatticeData.node14, LatticeData.node15, LatticeData.node16, LatticeData.node17, LatticeData.node18, LatticeData.node19, LatticeData.node20]
 nodup0 = NoDupCons (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInCons (textNotEq Refl) (notInNil))))))))))))))))))))) nodup1
 
-||| The receipt: typechecking this module verifies every
-||| endpoint is declared, relation/provenance non-empty, ids
-||| duplicate-free, image digests sha256: + 64 lower-case hex.
+||| Every endpoint exists, ids are distinct and digests have the required shape.
 public export
 latticeWellFormed : WellFormed LatticeData.latticeNodes LatticeData.latticeEdges
 latticeWellFormed = MkWellFormed (AllNodesOkCons nodeOk0 (AllNodesOkCons nodeOk1 (AllNodesOkCons nodeOk2 (AllNodesOkCons nodeOk3 (AllNodesOkCons nodeOk4 (AllNodesOkCons nodeOk5 (AllNodesOkCons nodeOk6 (AllNodesOkCons nodeOk7 (AllNodesOkCons nodeOk8 (AllNodesOkCons nodeOk9 (AllNodesOkCons nodeOk10 (AllNodesOkCons nodeOk11 (AllNodesOkCons nodeOk12 (AllNodesOkCons nodeOk13 (AllNodesOkCons nodeOk14 (AllNodesOkCons nodeOk15 (AllNodesOkCons nodeOk16 (AllNodesOkCons nodeOk17 (AllNodesOkCons nodeOk18 (AllNodesOkCons nodeOk19 (AllNodesOkCons nodeOk20 AllNodesOkNil))))))))))))))))))))) nodup0 (AllEdgesOkCons edgeOk0 (AllEdgesOkCons edgeOk1 (AllEdgesOkCons edgeOk2 (AllEdgesOkCons edgeOk3 (AllEdgesOkCons edgeOk4 (AllEdgesOkCons edgeOk5 (AllEdgesOkCons edgeOk6 (AllEdgesOkCons edgeOk7 (AllEdgesOkCons edgeOk8 (AllEdgesOkCons edgeOk9 (AllEdgesOkCons edgeOk10 (AllEdgesOkCons edgeOk11 (AllEdgesOkCons edgeOk12 (AllEdgesOkCons edgeOk13 (AllEdgesOkCons edgeOk14 (AllEdgesOkCons edgeOk15 (AllEdgesOkCons edgeOk16 (AllEdgesOkCons edgeOk17 (AllEdgesOkCons edgeOk18 (AllEdgesOkCons edgeOk19 (AllEdgesOkCons edgeOk20 (AllEdgesOkCons edgeOk21 (AllEdgesOkCons edgeOk22 (AllEdgesOkCons edgeOk23 (AllEdgesOkCons edgeOk24 (AllEdgesOkCons edgeOk25 (AllEdgesOkCons edgeOk26 (AllEdgesOkCons edgeOk27 (AllEdgesOkCons edgeOk28 (AllEdgesOkCons edgeOk29 (AllEdgesOkCons edgeOk30 (AllEdgesOkCons edgeOk31 (AllEdgesOkCons edgeOk32 (AllEdgesOkCons edgeOk33 (AllEdgesOkCons edgeOk34 (AllEdgesOkCons edgeOk35 (AllEdgesOkCons edgeOk36 (AllEdgesOkCons edgeOk37 (AllEdgesOkCons edgeOk38 (AllEdgesOkCons edgeOk39 (AllEdgesOkCons edgeOk40 (AllEdgesOkCons edgeOk41 (AllEdgesOkCons edgeOk42 (AllEdgesOkCons edgeOk43 AllEdgesOkNil))))))))))))))))))))))))))))))))))))))))))))

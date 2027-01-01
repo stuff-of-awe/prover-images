@@ -41,7 +41,7 @@ jobs:
       IMAGE: ghcr.io/${{ github.repository }}/${{ matrix.image }}
       CANDIDATE: prover-images/${{ matrix.image }}:candidate
       ENGINE: docker
-      PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'hyperpolymath/prover-images' }}
+      PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'stuff-of-awe/prover-images' }}
     outputs:
       rust-image: ${{ steps.consumer.outputs.reference }}
     steps:
@@ -115,7 +115,7 @@ jobs:
 
   consumer-container:
     needs: build-test
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'hyperpolymath/prover-images' && needs.build-test.outputs.rust-image != '' }}
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'stuff-of-awe/prover-images' && needs.build-test.outputs.rust-image != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

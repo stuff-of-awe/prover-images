@@ -16,14 +16,12 @@
 ||| 24/12/2026). A dangling endpoint cannot be proved either way:
 ||| see Mutants/MutantDanglingEdge.idr, which must fail.
 |||
-||| Typechecked 24/12/2026 with Idris 2 0.8.0 from the pinned image
-||| ghcr.io/hyperpolymath/prover-images/idris2@sha256:42259900e0bd4e023073e4c10a5d6b64a6dee7d676fe842760dc4c5117bdbfdc
-||| (layers extracted and run in a chroot; no container runtime on
-||| that machine). CI should use the same pinned image.
+||| Character comparison uses the standard library DecEq Char instance.
 module Lattice
 
 import Data.List
 import Data.List.Elem
+import Decidable.Equality
 
 %default total
 
@@ -148,7 +146,9 @@ eqNat _ _ = False
 ||| reflexivity each need one stated primitive fact below.
 public export %tcinline
 eqChar : Char -> Char -> Bool
-eqChar x y = the Int (cast x) == cast y
+eqChar x y with (decEq x y)
+  _ | Yes _ = True
+  _ | No _ = False
 
 public export %tcinline
 eqChars : List Char -> List Char -> Bool
@@ -242,15 +242,19 @@ eqNatRefl : (n : Nat) -> eqNat n n = True
 eqNatRefl Z = Refl
 eqNatRefl (S n) = eqNatRefl n
 
+private
+falseNotTrue : False = True -> Void
+falseNotTrue Refl impossible
+
 charEqSound : {x, y : Char} -> eqChar x y = True -> x = y
-charEqSound {x} {y} prf =
-  the (x = y) (believe_me prf)
-  -- Primitive reflection step, stated openly: codepoint equality
-  -- holding means the chars are equal. Everything else is proved.
+charEqSound {x} {y} prf with (decEq x y)
+  _ | Yes same = same
+  _ | No _ = absurd (falseNotTrue prf)
 
 eqCharRefl : (c : Char) -> eqChar c c = True
-eqCharRefl c = the (eqChar c c = True) (believe_me (the (True = True) Refl))
-  -- Primitive step: a codepoint equals itself.
+eqCharRefl c with (decEq c c)
+  _ | Yes _ = Refl
+  _ | No contra = absurd (contra Refl)
 
 eqCharsRefl : (cs : List Char) -> eqChars cs cs = True
 eqCharsRefl [] = Refl

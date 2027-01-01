@@ -13,8 +13,13 @@ trap 'rm -rf "$build"' EXIT
   --check "$root/lattice/idris2/LatticeData.idr"
 if "$IDRIS2" --source-dir "$root/lattice/idris2" --build-dir "$build" \
      --check "$root/lattice/idris2/Mutants/MutantDanglingEdge.idr" \
-     >/dev/null 2>&1; then
+     >"$build/rejection.log" 2>&1; then
   echo "MUTANT COMPILED: WellFormed is vacuous" >&2
+  exit 1
+fi
+if ! grep -Fq mutantWellFormed "$build/rejection.log" || ! grep -Eq "Mismatch|mismatch|unify|[Ii]nconsistent" "$build/rejection.log"; then
+  cat "$build/rejection.log" >&2
+  echo "Unexpected mutant failure" >&2
   exit 1
 fi
 echo "lattice Idris2 check passed; dangling-edge mutant rejected"

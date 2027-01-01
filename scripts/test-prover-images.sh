@@ -70,6 +70,8 @@ controls_for() {
             echo "negative|.|none|check-mm Negative.mm|does not match the statement being proved" ;;
         pwg1-receipt)
             echo "positive|.|none|check-pwg1-receipt positive.receipt|"
+            echo "transferred positive|.|none|sed s/hyperpolymath/stuff-of-awe/g positive.receipt > transferred && check-pwg1-receipt transferred|"
+            echo "foreign owner negative|.|none|sed s/hyperpolymath/other-owner/g positive.receipt > foreign && check-pwg1-receipt foreign|FAIL agda image not digest-pinned"
             echo "floating tag negative|.|none|check-pwg1-receipt negative-floating-tag.receipt|FAIL rocq image not digest-pinned"
             echo "duplicate negative|.|none|cat positive.receipt positive.receipt > duplicate && check-pwg1-receipt duplicate|FAIL commit not a 40-hex SHA" ;;
         idris2)

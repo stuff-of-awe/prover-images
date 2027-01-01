@@ -15,7 +15,7 @@ WORKDIR /home/prover
 RUN gnatprove --version | grep -F 'FSF 16.2.0' && gnat --version && gprbuild --version
 LABEL org.opencontainers.image.title="prover-images/spark" \
       org.opencontainers.image.description="SPARK verification with GNATprove 16.2.0-1, GNAT, GPRbuild and bundled solvers" \
-      org.opencontainers.image.source="https://github.com/hyperpolymath/prover-images" \
+      org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.version="16.2.0-1" \
       io.hyperpolymath.checker="spark"
 CMD ["gnatprove","--version"]

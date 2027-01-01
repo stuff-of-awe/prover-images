@@ -11,9 +11,8 @@
 #   mathcomp/mathcomp:2.4.0-rocq-prover-9.0
 # A `latest-rocq-prover-9.3` tag also existed that day, but its exact
 # MathComp version was not shown, so the fully versioned 9.0 tag is
-# pinned here instead. Digest NOT captured: pin by digest at first
-# build before publishing. Size ~2 GB per Hub tag summary.
-FROM mathcomp/mathcomp:2.4.0-rocq-prover-9.0
+# pinned here instead. Upstream manifest captured on 2026-12-27.
+FROM mathcomp/mathcomp:2.4.0-rocq-prover-9.0@sha256:cf14a050b1d7e789dbb5878d5885ce3e1631cf35d89fac88b8bf7e6e3d8b38f7
 
 ARG MATHCOMP_VERSION=2.4.0
 ARG ROCQ_VERSION=9.0
@@ -39,7 +38,7 @@ WORKDIR /home/prover
 RUN (command -v rocq && rocq --version) || (command -v coqc && coqc --version)
 
 LABEL org.opencontainers.image.title="prover-images/rocq-mathcomp" \
-      org.opencontainers.image.description="MathComp ${MATHCOMP_VERSION} on Rocq ${ROCQ_VERSION} (upstream official image, tag-pinned; digest pin owed) - defined, not published" \
+      org.opencontainers.image.description="MathComp ${MATHCOMP_VERSION} on Rocq ${ROCQ_VERSION} (upstream official image, digest-pinned) - defined, not published" \
       org.opencontainers.image.source="https://github.com/stuff-of-awe/prover-images" \
       org.opencontainers.image.licenses="CeCILL-B AND LGPL-2.1-only AND MPL-2.0" \
       org.opencontainers.image.version="${MATHCOMP_VERSION}-rocq-${ROCQ_VERSION}" \
